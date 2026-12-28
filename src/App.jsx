@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown,
-  Heart, Instagram, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X
+  Instagram, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X
 } from "lucide-react";
 
 const products = [
@@ -29,7 +29,7 @@ const copy = {
     featured: "THE GOOD THINGS",
     featuredTitle: "Little details. Big difference.",
     viewAll: "View all pieces",
-    add: "Add to bag",
+    add: "Add to bag", details: "View details",
     sale: "Sale",
     new: "New",
     best: "Bestseller",
@@ -67,7 +67,7 @@ const copy = {
     featured: "اختياراتنا المميزة",
     featuredTitle: "تفاصيل صغيرة. فرق كبير.",
     viewAll: "عرض كل المنتجات",
-    add: "أضف إلى السلة",
+    add: "أضف إلى السلة", details: "عرض التفاصيل",
     sale: "تخفيض",
     new: "جديد",
     best: "الأكثر مبيعاً",
@@ -101,7 +101,7 @@ export default function App() {
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [favorites, setFavorites] = useState([]);
+  const [selectedProduct, setSelectedProduct] = useState(null);
   const [notice, setNotice] = useState("");
   const t = copy[lang];
   const rtl = lang === "ar";
@@ -192,8 +192,8 @@ export default function App() {
                 <div className="product-image-wrap">
                   <img src={product.image} alt={rtl ? product.ar : product.name} loading="lazy" />
                   {product.tag && <span className="product-tag">{product.tag === "New" ? t.new : product.tag === "Bestseller" ? t.best : product.tag}</span>}
-                  <button className={favorites.includes(product.id) ? "favorite-button selected" : "favorite-button"} aria-label="Add to favorites" onClick={() => toggleFavorite(product.id)}><Heart size={17} fill={favorites.includes(product.id) ? "currentColor" : "none"} /></button>
-                  <button className="quick-add" onClick={() => addToCart(product)}><Plus size={17} />{t.add}</button>
+                  
+                  <button className="quick-add" onClick={() => setSelectedProduct(product)}><ArrowUpRight size={17} />{t.details}</button>
                 </div>
                 <div className="product-info">
                   <div><span className="product-category">{rtl ? product.arCategory : product.category}</span><span className="product-index">0{index + 1}</span></div>
