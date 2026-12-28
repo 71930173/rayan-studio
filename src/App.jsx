@@ -1,0 +1,239 @@
+import { useMemo, useState } from "react";
+import {
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown,
+  Heart, Instagram, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X
+} from "lucide-react";
+
+const products = [
+  { id: 1, name: "Sculpted Ceramic Vase", ar: "مزهرية سيراميك منحوتة", category: "Decor", arCategory: "ديكور", price: 32, oldPrice: 42, tag: "Bestseller", image: "https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=900&q=85" },
+  { id: 2, name: "Ribbed Glass Set", ar: "طقم كؤوس زجاجية", category: "Kitchen", arCategory: "مطبخ", price: 24, image: "https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?auto=format&fit=crop&w=900&q=85" },
+  { id: 3, name: "Linen Cushion Cover", ar: "غطاء وسادة كتان", category: "Living", arCategory: "منزل", price: 18, oldPrice: 25, tag: "−28%", image: "https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=900&q=85" },
+  { id: 4, name: "Oak Serving Board", ar: "لوح تقديم من خشب البلوط", category: "Kitchen", arCategory: "مطبخ", price: 29, image: "https://images.unsplash.com/photo-1603199506016-b9a594b593c0?auto=format&fit=crop&w=900&q=85" },
+  { id: 5, name: "Ambient Table Lamp", ar: "مصباح طاولة هادئ", category: "Decor", arCategory: "ديكور", price: 56, tag: "New", image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=85" },
+  { id: 6, name: "Minimal Ceramic Bowl", ar: "وعاء سيراميك بسيط", category: "Kitchen", arCategory: "مطبخ", price: 21, image: "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=85" },
+];
+
+const copy = {
+  en: {
+    announcement: "A LITTLE SOMETHING BEAUTIFUL — FREE DELIVERY ON ORDERS OVER $75",
+    nav: ["Home", "Shop", "Collections", "Our story"],
+    search: "Search for something lovely...",
+    heroEyebrow: "THE ART OF EVERYDAY LIVING",
+    heroTitle: "Make room for\nbeautiful things.",
+    heroText: "Thoughtful details. Timeless pieces. A more beautiful everyday starts here.",
+    explore: "Explore the collection",
+    note: "Curated for the way you live.",
+    shopBy: "A PLACE FOR EVERYTHING",
+    categoriesTitle: "Find your kind of lovely.",
+    categories: ["All pieces", "Decor", "Kitchen", "Living"],
+    featured: "THE GOOD THINGS",
+    featuredTitle: "Little details. Big difference.",
+    viewAll: "View all pieces",
+    add: "Add to bag",
+    sale: "Sale",
+    new: "New",
+    best: "Bestseller",
+    storyEyebrow: "A SLOWER, LOVELIER WAY",
+    storyTitle: "The everyday deserves a little extra.",
+    storyText: "Rayan Studio brings together considered home, kitchen and lifestyle pieces — chosen to make ordinary moments feel special.",
+    storyButton: "A little about us",
+    newsletter: "A note from us, now and then.",
+    newsletterText: "New arrivals, thoughtful finds and little things worth sharing.",
+    email: "Your email address",
+    subscribe: "Sign me up",
+    footerText: "Thoughtful pieces for a beautiful everyday.",
+    rights: "© 2026 Rayan Studio. Made for living well.",
+    bag: "Your bag",
+    empty: "Your bag is waiting for something lovely.",
+    subtotal: "Subtotal",
+    checkout: "Continue to checkout",
+    continue: "Continue shopping",
+    searchResults: "Search results",
+    noResults: "No pieces found. Try another search.",
+    language: "العربية",
+  },
+  ar: {
+    announcement: "تفاصيل جميلة لحياتك اليومية — توصيل مجاني للطلبات فوق ٧٥$",
+    nav: ["الرئيسية", "تسوّق", "المجموعات", "قصتنا"],
+    search: "ابحث عن شيء جميل...",
+    heroEyebrow: "فن الحياة اليومية",
+    heroTitle: "مساحة لأشياء\nتستحق الجمال.",
+    heroText: "تفاصيل مدروسة وقطع خالدة. يومك الجميل يبدأ من هنا.",
+    explore: "اكتشف المجموعة",
+    note: "اختيارات تليق بأسلوب حياتك.",
+    shopBy: "لكل شيء مكانه",
+    categoriesTitle: "اكتشف ما يشبه ذوقك.",
+    categories: ["كل المنتجات", "ديكور", "مطبخ", "منزل"],
+    featured: "اختياراتنا المميزة",
+    featuredTitle: "تفاصيل صغيرة. فرق كبير.",
+    viewAll: "عرض كل المنتجات",
+    add: "أضف إلى السلة",
+    sale: "تخفيض",
+    new: "جديد",
+    best: "الأكثر مبيعاً",
+    storyEyebrow: "أسلوب أجمل للحياة",
+    storyTitle: "التفاصيل اليومية تستحق المزيد من الجمال.",
+    storyText: "يجمع Rayan Studio قطعاً مختارة بعناية للمنزل والمطبخ ونمط الحياة، لتجعل اللحظات العادية أكثر تميزاً.",
+    storyButton: "قصتنا",
+    newsletter: "رسالة صغيرة منّا إليك.",
+    newsletterText: "وصل حديثاً، اختيارات مميزة وأشياء جميلة تستحق المشاركة.",
+    email: "بريدك الإلكتروني",
+    subscribe: "اشترك",
+    footerText: "قطع مختارة بعناية ليوم أجمل.",
+    rights: "© 2026 Rayan Studio. صُنع لتعيش أجمل.",
+    bag: "سلة مشترياتك",
+    empty: "سلتك بانتظار شيء جميل.",
+    subtotal: "المجموع",
+    checkout: "متابعة إلى إتمام الطلب",
+    continue: "متابعة التسوق",
+    searchResults: "نتائج البحث",
+    noResults: "لم نجد منتجات. جرّب البحث بكلمات أخرى.",
+    language: "English",
+  },
+};
+
+const categoryKeys = ["All", "Decor", "Kitchen", "Living"];
+
+export default function App() {
+  const [lang, setLang] = useState("en");
+  const [category, setCategory] = useState("All");
+  const [query, setQuery] = useState("");
+  const [cart, setCart] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [favorites, setFavorites] = useState([]);
+  const [notice, setNotice] = useState("");
+  const t = copy[lang];
+  const rtl = lang === "ar";
+
+  const visibleProducts = useMemo(() => products.filter((p) => {
+    const categoryMatch = category === "All" || p.category === category;
+    const searchMatch = !query || [p.name, p.ar, p.category, p.arCategory].join(" ").toLowerCase().includes(query.toLowerCase());
+    return categoryMatch && searchMatch;
+  }), [category, query]);
+
+  const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+  const addToCart = (product) => {
+    setCart((current) => {
+      const found = current.find((item) => item.id === product.id);
+      return found
+        ? current.map((item) => item.id === product.id ? { ...item, qty: item.qty + 1 } : item)
+        : [...current, { ...product, qty: 1 }];
+    });
+    setNotice(rtl ? "تمت إضافة المنتج إلى السلة" : "Added to your bag");
+    window.setTimeout(() => setNotice(""), 2200);
+  };
+
+  const changeQty = (id, amount) => setCart((current) => current
+    .map((item) => item.id === id ? { ...item, qty: item.qty + amount } : item)
+    .filter((item) => item.qty > 0));
+
+  const toggleFavorite = (id) => setFavorites((current) =>
+    current.includes(id) ? current.filter((x) => x !== id) : [...current, id]);
+
+  const categoryLabel = (key) => {
+    const index = categoryKeys.indexOf(key);
+    return t.categories[index];
+  };
+
+  return (
+    <div className={rtl ? "site rtl" : "site"} dir={rtl ? "rtl" : "ltr"}>
+      <div className="announcement"><Sparkles size={13} /> <span>{t.announcement}</span></div>
+      <header className="header">
+        <button className="icon-button mobile-menu" aria-label="Open menu" onClick={() => setMobileOpen(!mobileOpen)}><Menu /></button>
+        <nav className={mobileOpen ? "main-nav open" : "main-nav"}>
+          {t.nav.map((item, i) => <a key={item} href={i === 1 ? "#shop" : i === 3 ? "#story" : "#top"} onClick={() => setMobileOpen(false)}>{item}</a>)}
+        </nav>
+        <a href="#top" className="wordmark" aria-label="Rayan Studio home">RAYAN<span>STUDIO</span><i>.</i></a>
+        <div className="header-actions">
+          <label className="search-box"><Search size={17} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} /></label>
+          <button className="language-button" onClick={() => setLang(rtl ? "en" : "ar")}>{t.language}</button>
+          <button className="icon-button bag-button" aria-label="Open shopping bag" onClick={() => setCartOpen(true)}>
+            <ShoppingBag size={19} /><span className="bag-label">{t.bag}</span>{cartCount > 0 && <b className="bag-count">{cartCount}</b>}
+          </button>
+        </div>
+      </header>
+
+      <main id="top">
+        <section className="hero">
+          <div className="hero-copy">
+            <div className="eyebrow"><span />{t.heroEyebrow}</div>
+            <h1>{t.heroTitle.split("\n").map((line, i) => <span key={i}>{line}</span>)}</h1>
+            <p>{t.heroText}</p>
+            <a href="#shop" className="primary-button">{t.explore}<ArrowUpRight size={17} /></a>
+            <div className="hero-note"><span className="note-line" />{t.note}</div>
+          </div>
+          <div className="hero-visual">
+            <img className="hero-image" src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1500&q=90" alt="Warm, curated modern living room" />
+            <div className="image-caption"><span>01 / 03</span><span>THE ART OF HOME</span></div>
+            <div className="floating-stamp"><span>LIVE</span><b>beautifully</b><span>EVERY DAY</span></div>
+          </div>
+          <div className="hero-side-note">OBJECTS WITH INTENTION — EST. 2026</div>
+        </section>
+
+        <section className="category-intro section-wrap">
+          <div className="section-kicker">{t.shopBy}</div>
+          <h2>{t.categoriesTitle}</h2>
+          <div className="category-pills">
+            {categoryKeys.map((key) => <button key={key} className={category === key ? "category-pill active" : "category-pill"} onClick={() => { setCategory(key); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryLabel(key)} <ArrowUpRight size={14} /></button>)}
+          </div>
+        </section>
+
+        <section className="products-section section-wrap" id="shop">
+          <div className="section-heading">
+            <div><div className="section-kicker">{t.featured}</div><h2>{query ? t.searchResults : t.featuredTitle}</h2></div>
+            <a href="#shop" className="text-link" onClick={() => { setCategory("All"); setQuery(""); }}>{t.viewAll}<ArrowUpRight size={16} /></a>
+          </div>
+          <div className="product-grid">
+            {visibleProducts.map((product, index) => (
+              <article className="product-card" key={product.id}>
+                <div className="product-image-wrap">
+                  <img src={product.image} alt={rtl ? product.ar : product.name} loading="lazy" />
+                  {product.tag && <span className="product-tag">{product.tag === "New" ? t.new : product.tag === "Bestseller" ? t.best : product.tag}</span>}
+                  <button className={favorites.includes(product.id) ? "favorite-button selected" : "favorite-button"} aria-label="Add to favorites" onClick={() => toggleFavorite(product.id)}><Heart size={17} fill={favorites.includes(product.id) ? "currentColor" : "none"} /></button>
+                  <button className="quick-add" onClick={() => addToCart(product)}><Plus size={17} />{t.add}</button>
+                </div>
+                <div className="product-info">
+                  <div><span className="product-category">{rtl ? product.arCategory : product.category}</span><span className="product-index">0{index + 1}</span></div>
+                  <h3>{rtl ? product.ar : product.name}</h3>
+                  <div className="price-row"><strong>${product.price.toFixed(2)}</strong>{product.oldPrice && <del>${product.oldPrice.toFixed(2)}</del>}</div>
+                </div>
+              </article>
+            ))}
+            {visibleProducts.length === 0 && <div className="no-results">{t.noResults}</div>}
+          </div>
+        </section>
+
+        <section className="story-section" id="story">
+          <div className="story-image"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85" alt="Thoughtfully styled home interior" /></div>
+          <div className="story-copy"><div className="section-kicker">{t.storyEyebrow}</div><h2>{t.storyTitle}</h2><p>{t.storyText}</p><a href="#top" className="text-link">{t.storyButton}<ArrowUpRight size={16} /></a><div className="story-number">R / S — 001</div></div>
+        </section>
+
+        <section className="newsletter-section">
+          <div className="newsletter-mark">R.</div>
+          <div><div className="section-kicker">A GOOD THING IN YOUR INBOX</div><h2>{t.newsletter}</h2><p>{t.newsletterText}</p></div>
+          <form className="newsletter-form" onSubmit={(e) => { e.preventDefault(); setNotice(rtl ? "شكراً لاشتراكك!" : "Thank you for subscribing!"); e.currentTarget.reset(); window.setTimeout(() => setNotice(""), 2500); }}><input type="email" required placeholder={t.email} /><button type="submit" aria-label={t.subscribe}><ArrowRight size={19} /></button></form>
+        </section>
+      </main>
+
+      <footer className="footer">
+        <div className="footer-top"><a href="#top" className="wordmark footer-logo">RAYAN<span>STUDIO</span><i>.</i></a><p>{t.footerText}</p><a className="social-link" href="https://instagram.com" target="_blank" rel="noreferrer"><Instagram size={17} /> Instagram <ArrowUpRight size={13} /></a></div>
+        <div className="footer-bottom"><span>{t.rights}</span><span>LEBANON · ONLINE STORE</span><a href="#top">BACK TO TOP ↑</a></div>
+      </footer>
+
+      {notice && <div className="toast"><Check size={16} />{notice}</div>}
+
+      {cartOpen && <div className="drawer-backdrop" onClick={() => setCartOpen(false)}>
+        <aside className="cart-drawer" onClick={(e) => e.stopPropagation()}>
+          <div className="drawer-header"><h2>{t.bag} <span>({cartCount})</span></h2><button className="icon-button" onClick={() => setCartOpen(false)} aria-label="Close bag"><X /></button></div>
+          {cart.length === 0 ? <div className="empty-cart"><ShoppingBag size={34} /><p>{t.empty}</p><button className="primary-button" onClick={() => setCartOpen(false)}>{t.continue}<ArrowLeft size={16} /></button></div> : <>
+            <div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.id}><img src={item.image} alt="" /><div className="cart-item-info"><h3>{rtl ? item.ar : item.name}</h3><strong>${item.price.toFixed(2)}</strong><div className="quantity-control"><button onClick={() => changeQty(item.id, -1)} aria-label="Decrease quantity"><Minus size={13} /></button><span>{item.qty}</span><button onClick={() => changeQty(item.id, 1)} aria-label="Increase quantity"><Plus size={13} /></button></div></div><button className="remove-item" onClick={() => changeQty(item.id, -item.qty)}><X size={15} /></button></div>)}</div>
+            <div className="cart-summary"><div><span>{t.subtotal}</span><strong>${subtotal.toFixed(2)}</strong></div><p>Shipping and taxes calculated at checkout.</p><button className="primary-button checkout-button" onClick={() => setNotice(rtl ? "سيتم تفعيل إتمام الطلب بعد ربط المتجر" : "Checkout will be enabled after store setup")}>{t.checkout}<ArrowRight size={17} /></button></div>
+          </>}
+        </aside>
+      </div>}
+    </div>
+  );
+}
