@@ -112,6 +112,10 @@ export default function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedColor, setSelectedColor] = useState("");
+  const [selectedSize, setSelectedSize] = useState("");
+  const [selectedQty, setSelectedQty] = useState(1);
+  const [activeImage, setActiveImage] = useState(0);
   const [notice, setNotice] = useState("");
   const t = copy[lang];
   const rtl = lang === "ar";
@@ -125,23 +129,27 @@ export default function App() {
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
-  const addToCart = (product) => {
+  const stockFor = (product, color, size) => productOptions[product.id].stock[color + "|" + size] || 0;
+  const availableSizes = (product, color) => productOptions[product.id].sizes.filter((size) => stockFor(product, color, size) > 0);
+  const openProduct = (product) => {
+    const options = productOptions[product.id];
+    const firstColor = options.colors.find((color) => options.sizes.some((size) => stockFor(product, color.name, size) > 0));
+    const firstSize = firstColor ? availableSizes(product, firstColor.name)[0] : options.sizes[0];
+    setSelectedProduct(product); setSelectedColor(firstColor?.name || options.colors[0].name);
+    setSelectedSize(firstSize); setSelectedQty(1); setActiveImage(0);
+  };
+  const addToCart = (product, color = selectedColor, size = selectedSize, quantity = selectedQty) => {
+    const available = stockFor(product, color, size);
+    if (!available || quantity > available) { setNotice(rtl ? "الكمية المطلوبة غير متوفرة" : "That quantity is not available"); return; }
+    const variantKey = product.id + "-" + color + "-" + size;
     setCart((current) => {
-      const found = current.find((item) => item.id === product.id);
-      return found
-        ? current.map((item) => item.id === product.id ? { ...item, qty: item.qty + 1 } : item)
-        : [...current, { ...product, qty: 1 }];
+      const found = current.find((item) => item.variantKey === variantKey);
+      return found ? current.map((item) => item.variantKey === variantKey ? { ...item, qty: Math.min(available, item.qty + quantity) } : item) : [...current, { ...product, color, size, variantKey, qty: quantity }];
     });
-    setNotice(rtl ? "تمت إضافة المنتج إلى السلة" : "Added to your bag");
+    setSelectedProduct(null); setNotice(rtl ? "تمت إضافة المنتج إلى السلة" : "Added to your bag");
     window.setTimeout(() => setNotice(""), 2200);
   };
-
-  const changeQty = (id, amount) => setCart((current) => current
-    .map((item) => item.id === id ? { ...item, qty: item.qty + amount } : item)
-    .filter((item) => item.qty > 0));
-
-  const toggleFavorite = (id) => setFavorites((current) =>
-    current.includes(id) ? current.filter((x) => x !== id) : [...current, id]);
+  const changeQty = (variantKey, amount) => setCart((current) => current.map((item) => item.variantKey === variantKey ? { ...item, qty: Math.min(stockFor(item, item.color, item.size), item.qty + amount) } : item).filter((item) => item.qty > 0));
 
   const categoryLabel = (key) => {
     const index = categoryKeys.indexOf(key);
@@ -203,7 +211,7 @@ export default function App() {
                   <img src={product.image} alt={rtl ? product.ar : product.name} loading="lazy" />
                   {product.tag && <span className="product-tag">{product.tag === "New" ? t.new : product.tag === "Bestseller" ? t.best : product.tag}</span>}
                   
-                  <button className="quick-add" onClick={() => setSelectedProduct(product)}><ArrowUpRight size={17} />{t.details}</button>
+                  <button className="quick-add" onClick={() => openProduct(product)}><ArrowUpRight size={17} />{t.details}</button>
                 </div>
                 <div className="product-info">
                   <div><span className="product-category">{rtl ? product.arCategory : product.category}</span><span className="product-index">0{index + 1}</span></div>
@@ -239,7 +247,7 @@ export default function App() {
         <aside className="cart-drawer" onClick={(e) => e.stopPropagation()}>
           <div className="drawer-header"><h2>{t.bag} <span>({cartCount})</span></h2><button className="icon-button" onClick={() => setCartOpen(false)} aria-label="Close bag"><X /></button></div>
           {cart.length === 0 ? <div className="empty-cart"><ShoppingBag size={34} /><p>{t.empty}</p><button className="primary-button" onClick={() => setCartOpen(false)}>{t.continue}<ArrowLeft size={16} /></button></div> : <>
-            <div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.id}><img src={item.image} alt="" /><div className="cart-item-info"><h3>{rtl ? item.ar : item.name}</h3><strong>${item.price.toFixed(2)}</strong><div className="quantity-control"><button onClick={() => changeQty(item.id, -1)} aria-label="Decrease quantity"><Minus size={13} /></button><span>{item.qty}</span><button onClick={() => changeQty(item.id, 1)} aria-label="Increase quantity"><Plus size={13} /></button></div></div><button className="remove-item" onClick={() => changeQty(item.id, -item.qty)}><X size={15} /></button></div>)}</div>
+            <div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.variantKey}><img src={item.image} alt="" /><div className="cart-item-info"><h3>{rtl ? item.ar : item.name}</h3><p className="cart-variant">{item.color} · {item.size}</p><strong>${item.price.toFixed(2)}</strong><div className="quantity-control"><button onClick={() => changeQty(item.variantKey, -1)} aria-label="Decrease quantity"><Minus size={13} /></button><span>{item.qty}</span><button onClick={() => changeQty(item.variantKey, 1) aria-label="Increase quantity"><Plus size={13} /></button></div></div><button className="remove-item" onClick={() => changeQty(item.variantKey, -item.qty)><X size={15} /></button></div>)}</div>
             <div className="cart-summary"><div><span>{t.subtotal}</span><strong>${subtotal.toFixed(2)}</strong></div><p>Shipping and taxes calculated at checkout.</p><button className="primary-button checkout-button" onClick={() => setNotice(rtl ? "سيتم تفعيل إتمام الطلب بعد ربط المتجر" : "Checkout will be enabled after store setup")}>{t.checkout}<ArrowRight size={17} /></button></div>
           </>}
         </aside>
