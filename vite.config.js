@@ -3,5 +3,6 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
-  base: "/rayan-studio/",
+  // Relative asset paths keep the site working under the GitHub Pages project URL.
+  base: "./",
 });
