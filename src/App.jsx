@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown,
-  Heart, Instagram, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X
+  Instagram, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X
 } from "lucide-react";
 
 const products = [
@@ -12,6 +12,16 @@ const products = [
   { id: 5, name: "Ambient Table Lamp", ar: "مصباح طاولة هادئ", category: "Decor", arCategory: "ديكور", price: 56, tag: "New", image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=85" },
   { id: 6, name: "Minimal Ceramic Bowl", ar: "وعاء سيراميك بسيط", category: "Kitchen", arCategory: "مطبخ", price: 21, image: "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=85" },
 ];
+
+
+const productOptions = {
+  1: { colors: [{name:"Sand",ar:"رملي",hex:"#c9b99f"},{name:"Charcoal",ar:"فحمي",hex:"#555650"}], sizes:["One size"], stock:{"Sand|One size":5,"Charcoal|One size":0}, gallery:["https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=1100&q=90","https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=1100&q=90","https://images.unsplash.com/photo-1612196808214-b7e1d6145a8c?auto=format&fit=crop&w=1100&q=90"] },
+  2: { colors: [{name:"Clear",ar:"شفاف",hex:"#d9dedb"},{name:"Amber",ar:"كهرماني",hex:"#b87942"},{name:"Smoke",ar:"دخاني",hex:"#777b79"}], sizes:["Set of 2","Set of 4"], stock:{"Clear|Set of 2":8,"Clear|Set of 4":4,"Amber|Set of 2":3,"Amber|Set of 4":0,"Smoke|Set of 2":0,"Smoke|Set of 4":0}, gallery:["https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?auto=format&fit=crop&w=1100&q=90","https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=1100&q=90","https://images.unsplash.com/photo-1532634896-26909d0d4b9b?auto=format&fit=crop&w=1100&q=90"] },
+  3: { colors: [{name:"Oat",ar:"شوفاني",hex:"#c9bda8"},{name:"Olive",ar:"زيتوني",hex:"#777a60"},{name:"Clay",ar:"طيني",hex:"#a96f5e"}], sizes:["45 × 45 cm","50 × 50 cm"], stock:{"Oat|45 × 45 cm":7,"Oat|50 × 50 cm":3,"Olive|45 × 45 cm":2,"Olive|50 × 50 cm":0,"Clay|45 × 45 cm":0,"Clay|50 × 50 cm":0}, gallery:["https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=1100&q=90","https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=1100&q=90","https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1100&q=90"] },
+  4: { colors: [{name:"Natural Oak",ar:"بلوط طبيعي",hex:"#b58a5b"},{name:"Dark Walnut",ar:"جوز داكن",hex:"#60432f"}], sizes:["Small","Large"], stock:{"Natural Oak|Small":4,"Natural Oak|Large":2,"Dark Walnut|Small":0,"Dark Walnut|Large":3}, gallery:["https://images.unsplash.com/photo-1603199506016-b9a594b593c0?auto=format&fit=crop&w=1100&q=90","https://images.unsplash.com/photo-1594736797933-d0c3d9e7a9c1?auto=format&fit=crop&w=1100&q=90","https://images.unsplash.com/photo-1603199506016-b9a594b593c0?auto=format&fit=crop&w=1100&q=90"] },
+  5: { colors: [{name:"Ivory",ar:"عاجي",hex:"#e6dfd0"},{name:"Black",ar:"أسود",hex:"#30312d"}], sizes:["One size"], stock:{"Ivory|One size":3,"Black|One size":0}, gallery:["https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1100&q=90","https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1100&q=90","https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1100&q=90"] },
+  6: { colors: [{name:"Chalk",ar:"طباشيري",hex:"#e5dfd2"},{name:"Terracotta",ar:"تيراكوتا",hex:"#a96750"}], sizes:["Small","Medium","Large"], stock:{"Chalk|Small":5,"Chalk|Medium":3,"Chalk|Large":0,"Terracotta|Small":0,"Terracotta|Medium":2,"Terracotta|Large":1}, gallery:["https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=1100&q=90","https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=1100&q=90","https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=1100&q=90"] }
+};
 
 const copy = {
   en: {
@@ -29,7 +39,7 @@ const copy = {
     featured: "THE GOOD THINGS",
     featuredTitle: "Little details. Big difference.",
     viewAll: "View all pieces",
-    add: "Add to bag",
+    add: "Add to bag", details: "View details", color: "Colour", size: "Size", unavailable: "Sold out", lowStock: "Only {count} left", description: "Thoughtfully selected to bring a little more beauty to everyday moments.", galleryLabel: "Product gallery", close: "Close product details",
     sale: "Sale",
     new: "New",
     best: "Bestseller",
@@ -67,7 +77,7 @@ const copy = {
     featured: "اختياراتنا المميزة",
     featuredTitle: "تفاصيل صغيرة. فرق كبير.",
     viewAll: "عرض كل المنتجات",
-    add: "أضف إلى السلة",
+    add: "أضف إلى السلة", details: "عرض التفاصيل", color: "اللون", size: "الحجم", unavailable: "نفد المخزون", lowStock: "بقي {count} فقط", description: "قطعة مختارة بعناية لتضيف لمسة من الجمال إلى تفاصيل يومك.", galleryLabel: "صور المنتج", close: "إغلاق تفاصيل المنتج",
     sale: "تخفيض",
     new: "جديد",
     best: "الأكثر مبيعاً",
@@ -101,10 +111,31 @@ export default function App() {
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [favorites, setFavorites] = useState([]);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedColor, setSelectedColor] = useState("");
+  const [selectedSize, setSelectedSize] = useState("");
+  const [selectedQty, setSelectedQty] = useState(1);
+  const [activeImage, setActiveImage] = useState(0);
   const [notice, setNotice] = useState("");
   const t = copy[lang];
   const rtl = lang === "ar";
+
+  useEffect(() => {
+    if (!selectedProduct && !cartOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setSelectedProduct(null);
+        setCartOpen(false);
+      }
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedProduct, cartOpen]);
 
   const visibleProducts = useMemo(() => products.filter((p) => {
     const categoryMatch = category === "All" || p.category === category;
@@ -115,23 +146,27 @@ export default function App() {
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
-  const addToCart = (product) => {
+  const stockFor = (product, color, size) => productOptions[product.id].stock[color + "|" + size] || 0;
+  const availableSizes = (product, color) => productOptions[product.id].sizes.filter((size) => stockFor(product, color, size) > 0);
+  const openProduct = (product) => {
+    const options = productOptions[product.id];
+    const firstColor = options.colors.find((color) => options.sizes.some((size) => stockFor(product, color.name, size) > 0));
+    const firstSize = firstColor ? availableSizes(product, firstColor.name)[0] : options.sizes[0];
+    setSelectedProduct(product); setSelectedColor(firstColor?.name || options.colors[0].name);
+    setSelectedSize(firstSize); setSelectedQty(1); setActiveImage(0);
+  };
+  const addToCart = (product, color = selectedColor, size = selectedSize, quantity = selectedQty) => {
+    const available = stockFor(product, color, size);
+    if (!available || quantity > available) { setNotice(rtl ? "الكمية المطلوبة غير متوفرة" : "That quantity is not available"); return; }
+    const variantKey = product.id + "-" + color + "-" + size;
     setCart((current) => {
-      const found = current.find((item) => item.id === product.id);
-      return found
-        ? current.map((item) => item.id === product.id ? { ...item, qty: item.qty + 1 } : item)
-        : [...current, { ...product, qty: 1 }];
+      const found = current.find((item) => item.variantKey === variantKey);
+      return found ? current.map((item) => item.variantKey === variantKey ? { ...item, qty: Math.min(available, item.qty + quantity) } : item) : [...current, { ...product, color, size, variantKey, qty: quantity }];
     });
-    setNotice(rtl ? "تمت إضافة المنتج إلى السلة" : "Added to your bag");
+    setSelectedProduct(null); setNotice(rtl ? "تمت إضافة المنتج إلى السلة" : "Added to your bag");
     window.setTimeout(() => setNotice(""), 2200);
   };
-
-  const changeQty = (id, amount) => setCart((current) => current
-    .map((item) => item.id === id ? { ...item, qty: item.qty + amount } : item)
-    .filter((item) => item.qty > 0));
-
-  const toggleFavorite = (id) => setFavorites((current) =>
-    current.includes(id) ? current.filter((x) => x !== id) : [...current, id]);
+  const changeQty = (variantKey, amount) => setCart((current) => current.map((item) => item.variantKey === variantKey ? { ...item, qty: Math.min(stockFor(item, item.color, item.size), item.qty + amount) } : item).filter((item) => item.qty > 0));
 
   const categoryLabel = (key) => {
     const index = categoryKeys.indexOf(key);
@@ -189,13 +224,13 @@ export default function App() {
           <div className="product-grid">
             {visibleProducts.map((product, index) => (
               <article className="product-card" key={product.id}>
-                <div className="product-image-wrap">
+                <div className="product-image-wrap" onClick={() => openProduct(product)}>
                   <img src={product.image} alt={rtl ? product.ar : product.name} loading="lazy" />
                   {product.tag && <span className="product-tag">{product.tag === "New" ? t.new : product.tag === "Bestseller" ? t.best : product.tag}</span>}
-                  <button className={favorites.includes(product.id) ? "favorite-button selected" : "favorite-button"} aria-label="Add to favorites" onClick={() => toggleFavorite(product.id)}><Heart size={17} fill={favorites.includes(product.id) ? "currentColor" : "none"} /></button>
-                  <button className="quick-add" onClick={() => addToCart(product)}><Plus size={17} />{t.add}</button>
+                  
+                  <button className="quick-add" onClick={(event) => { event.stopPropagation(); openProduct(product); }}><ArrowUpRight size={17} />{t.details}</button>
                 </div>
-                <div className="product-info">
+                <div className="product-info" onClick={() => openProduct(product)} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProduct(product); } }}>
                   <div><span className="product-category">{rtl ? product.arCategory : product.category}</span><span className="product-index">0{index + 1}</span></div>
                   <h3>{rtl ? product.ar : product.name}</h3>
                   <div className="price-row"><strong>${product.price.toFixed(2)}</strong>{product.oldPrice && <del>${product.oldPrice.toFixed(2)}</del>}</div>
@@ -223,13 +258,53 @@ export default function App() {
         <div className="footer-bottom"><span>{t.rights}</span><span>LEBANON · ONLINE STORE</span><a href="#top">BACK TO TOP ↑</a></div>
       </footer>
 
+      {selectedProduct && (() => {
+        const options = productOptions[selectedProduct.id];
+        const gallery = options.gallery;
+        const currentStock = stockFor(selectedProduct, selectedColor, selectedSize);
+        const chosenColor = options.colors.find((color) => color.name === selectedColor);
+        return <div className="product-modal-backdrop" onClick={() => setSelectedProduct(null)}>
+          <section className="product-modal" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+            <button className="product-modal-close" onClick={() => setSelectedProduct(null)} aria-label={t.close}><X size={20} /></button>
+            <div className="product-gallery">
+              <div className="product-main-image"><img src={gallery[activeImage]} alt={rtl ? selectedProduct.ar : selectedProduct.name} /></div>
+              <div className="product-thumbnails">{gallery.map((src, index) => <button key={selectedProduct.id + "-" + index} className={activeImage === index ? "product-thumb active" : "product-thumb"} onClick={() => setActiveImage(index)}><img src={src} alt={t.galleryLabel + " " + (index + 1)} /></button>)}</div>
+            </div>
+            <div className="product-detail-copy">
+              <span className="product-category">{rtl ? selectedProduct.arCategory : selectedProduct.category}</span>
+              <h2>{rtl ? selectedProduct.ar : selectedProduct.name}</h2>
+              <div className="detail-price"><strong>${selectedProduct.price.toFixed(2)}</strong>{selectedProduct.oldPrice && <del>${selectedProduct.oldPrice.toFixed(2)}</del>}</div>
+              <p className="detail-description">{t.description}</p>
+              <div className="variant-block"><div className="variant-heading"><span>{t.color}</span><strong>{rtl ? chosenColor?.ar : selectedColor}</strong></div>
+                <div className="color-options">{options.colors.map((color) => {
+                  const inStock = options.sizes.some((size) => stockFor(selectedProduct, color.name, size) > 0);
+                  return <button key={color.name} className={"color-option " + (selectedColor === color.name ? "active " : "") + (!inStock ? "sold-out" : "")} style={{ "--swatch": color.hex }} disabled={!inStock} onClick={() => { setSelectedColor(color.name); setSelectedSize(availableSizes(selectedProduct, color.name)[0] || ""); setSelectedQty(1); setActiveImage(0); }} aria-label={color.name} title={rtl ? color.ar : color.name}><span /></button>;
+                })}</div>
+              </div>
+              <div className="variant-block"><div className="variant-heading"><span>{t.size}</span></div>
+                <div className="size-options">{options.sizes.filter((size) => stockFor(selectedProduct, selectedColor, size) > 0).map((size) => {
+                  const inStock = stockFor(selectedProduct, selectedColor, size) > 0;
+                  return <button key={size} className={"size-option " + (selectedSize === size ? "active " : "") + (!inStock ? "sold-out" : "")} disabled={!inStock} onClick={() => { setSelectedSize(size); setSelectedQty(1); }}>{size}</button>;
+                })}</div>
+              </div>
+              <div className="detail-stock">{currentStock > 0 ? (currentStock <= 3 ? t.lowStock.replace("{count}", currentStock) : (rtl ? "متوفر في المخزون" : "In stock")) : t.unavailable}</div>
+              <div className="detail-purchase-row">
+                <div className="detail-quantity"><button disabled={selectedQty <= 1} onClick={() => setSelectedQty((qty) => Math.max(1, qty - 1))}><Minus size={14} /></button><span>{selectedQty}</span><button disabled={selectedQty >= currentStock} onClick={() => setSelectedQty((qty) => Math.min(currentStock, qty + 1))}><Plus size={14} /></button></div>
+                <button className="primary-button detail-add-button" disabled={!currentStock} onClick={() => addToCart(selectedProduct)}>{t.add}<ArrowRight size={17} /></button>
+              </div>
+              <div className="detail-assurance"><span><Check size={14} /> {rtl ? "اختيارات بجودة مدروسة" : "Thoughtfully selected quality"}</span><span><Check size={14} /> {rtl ? "تجربة تسوق آمنة" : "A considered shopping experience"}</span></div>
+            </div>
+          </section>
+        </div>;
+      })()}
+
       {notice && <div className="toast"><Check size={16} />{notice}</div>}
 
       {cartOpen && <div className="drawer-backdrop" onClick={() => setCartOpen(false)}>
         <aside className="cart-drawer" onClick={(e) => e.stopPropagation()}>
           <div className="drawer-header"><h2>{t.bag} <span>({cartCount})</span></h2><button className="icon-button" onClick={() => setCartOpen(false)} aria-label="Close bag"><X /></button></div>
           {cart.length === 0 ? <div className="empty-cart"><ShoppingBag size={34} /><p>{t.empty}</p><button className="primary-button" onClick={() => setCartOpen(false)}>{t.continue}<ArrowLeft size={16} /></button></div> : <>
-            <div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.id}><img src={item.image} alt="" /><div className="cart-item-info"><h3>{rtl ? item.ar : item.name}</h3><strong>${item.price.toFixed(2)}</strong><div className="quantity-control"><button onClick={() => changeQty(item.id, -1)} aria-label="Decrease quantity"><Minus size={13} /></button><span>{item.qty}</span><button onClick={() => changeQty(item.id, 1)} aria-label="Increase quantity"><Plus size={13} /></button></div></div><button className="remove-item" onClick={() => changeQty(item.id, -item.qty)}><X size={15} /></button></div>)}</div>
+            <div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.variantKey}><img src={item.image} alt="" /><div className="cart-item-info"><h3>{rtl ? item.ar : item.name}</h3><p className="cart-variant">{item.color} · {item.size}</p><strong>${item.price.toFixed(2)}</strong><div className="quantity-control"><button onClick={() => changeQty(item.variantKey, -1)} aria-label="Decrease quantity"><Minus size={13} /></button><span>{item.qty}</span><button onClick={() => changeQty(item.variantKey, 1)} aria-label="Increase quantity"><Plus size={13} /></button></div></div><button className="remove-item" onClick={() => changeQty(item.variantKey, -item.qty)}><X size={15} /></button></div>)}</div>
             <div className="cart-summary"><div><span>{t.subtotal}</span><strong>${subtotal.toFixed(2)}</strong></div><p>Shipping and taxes calculated at checkout.</p><button className="primary-button checkout-button" onClick={() => setNotice(rtl ? "سيتم تفعيل إتمام الطلب بعد ربط المتجر" : "Checkout will be enabled after store setup")}>{t.checkout}<ArrowRight size={17} /></button></div>
           </>}
         </aside>
