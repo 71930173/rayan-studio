@@ -207,13 +207,13 @@ export default function App() {
           <div className="product-grid">
             {visibleProducts.map((product, index) => (
               <article className="product-card" key={product.id}>
-                <div className="product-image-wrap">
+                <div className="product-image-wrap" onClick={() => openProduct(product)} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") openProduct(product); }}>
                   <img src={product.image} alt={rtl ? product.ar : product.name} loading="lazy" />
                   {product.tag && <span className="product-tag">{product.tag === "New" ? t.new : product.tag === "Bestseller" ? t.best : product.tag}</span>}
                   
                   <button className="quick-add" onClick={() => openProduct(product)}><ArrowUpRight size={17} />{t.details}</button>
                 </div>
-                <div className="product-info">
+                <div className="product-info" onClick={() => openProduct(product)} role="button" tabIndex={0}>
                   <div><span className="product-category">{rtl ? product.arCategory : product.category}</span><span className="product-index">0{index + 1}</span></div>
                   <h3>{rtl ? product.ar : product.name}</h3>
                   <div className="price-row"><strong>${product.price.toFixed(2)}</strong>{product.oldPrice && <del>${product.oldPrice.toFixed(2)}</del>}</div>
@@ -265,7 +265,7 @@ export default function App() {
                 })}</div>
               </div>
               <div className="variant-block"><div className="variant-heading"><span>{t.size}</span></div>
-                <div className="size-options">{options.sizes.map((size) => {
+                <div className="size-options">{options.sizes.filter((size) => stockFor(selectedProduct, selectedColor, size) > 0).map((size) => {
                   const inStock = stockFor(selectedProduct, selectedColor, size) > 0;
                   return <button key={size} className={"size-option " + (selectedSize === size ? "active " : "") + (!inStock ? "sold-out" : "")} disabled={!inStock} onClick={() => { setSelectedSize(size); setSelectedQty(1); }}>{size}</button>;
                 })}</div>
