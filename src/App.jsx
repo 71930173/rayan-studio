@@ -60,6 +60,7 @@ const copy = {
     continue: "Continue shopping",
     searchResults: "Search results",
     noResults: "No pieces found. Try another search.",
+    clearSearch: "Clear search and view all pieces",
     language: "العربية",
   },
   ar: {
@@ -97,7 +98,8 @@ const copy = {
     checkout: "متابعة إلى إتمام الطلب",
     continue: "متابعة التسوق",
     searchResults: "نتائج البحث",
-    noResults: "لم نجد منتجات. جرّب البحث بكلمات أخرى.",
+    noResults: "لم نعثر على منتجات تطابق بحثك.",
+    clearSearch: "مسح البحث وعرض كل المنتجات",
     language: "English",
   },
 };
@@ -111,6 +113,7 @@ export default function App() {
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
@@ -142,6 +145,14 @@ export default function App() {
     const searchMatch = !query || [p.name, p.ar, p.category, p.arCategory].join(" ").toLowerCase().includes(query.toLowerCase());
     return categoryMatch && searchMatch;
   }), [category, query]);
+
+  useEffect(() => {
+    if (!query.trim()) return undefined;
+    const timer = window.setTimeout(() => {
+      document.getElementById("shop")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [query]);
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
@@ -183,7 +194,8 @@ export default function App() {
         </nav>
         <a href="#top" className="wordmark" aria-label="Rayan Studio home">RAYAN<span>STUDIO</span><i>.</i></a>
         <div className="header-actions">
-          <label className="search-box"><Search size={17} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} /></label>
+          <button className="mobile-search-toggle icon-button" aria-label={rtl ? "فتح البحث" : "Open search"} aria-expanded={mobileSearchOpen} onClick={() => setMobileSearchOpen((open) => !open)}><Search size={19} /></button>
+          <label className={mobileSearchOpen ? "search-box mobile-search-expanded" : "search-box"}><Search size={17} /><input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }} placeholder={t.search} /></label>
           <button className="language-button" onClick={() => setLang(rtl ? "en" : "ar")}>{t.language}</button>
           <button className="icon-button bag-button" aria-label="Open shopping bag" onClick={() => setCartOpen(true)}>
             <ShoppingBag size={19} /><span className="bag-label">{t.bag}</span>{cartCount > 0 && <b className="bag-count">{cartCount}</b>}
@@ -221,6 +233,12 @@ export default function App() {
             <div><div className="section-kicker">{t.featured}</div><h2>{query ? t.searchResults : t.featuredTitle}</h2></div>
             <a href="#shop" className="text-link" onClick={() => { setCategory("All"); setQuery(""); }}>{t.viewAll}<ArrowUpRight size={16} /></a>
           </div>
+          <form className="catalog-search" onSubmit={(e) => { e.preventDefault(); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }}>
+            <Search size={17} />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} aria-label={t.search} />
+            {query && <button type="button" onClick={() => setQuery("")} aria-label={rtl ? "مسح البحث" : "Clear search"}><X size={16} /></button>}
+          </form>
+          {query.trim() && <div className="search-feedback">{visibleProducts.length} {rtl ? "منتجات" : visibleProducts.length === 1 ? "piece found" : "pieces found"}</div>}
           <div className="product-grid">
             {visibleProducts.map((product, index) => (
               <article className="product-card" key={product.id}>
@@ -237,7 +255,7 @@ export default function App() {
                 </div>
               </article>
             ))}
-            {visibleProducts.length === 0 && <div className="no-results">{t.noResults}</div>}
+            {visibleProducts.length === 0 && <div className="no-results"><span className="no-results-mark"><Search size={22} /></span><strong>{t.noResults}</strong><p>{rtl ? "جرّب اسماً أو تصنيفاً مختلفاً." : "Try a different product name or category."}</p><button type="button" onClick={() => { setQuery(""); setCategory("All"); }}>{t.clearSearch}</button></div>}
           </div>
         </section>
 
