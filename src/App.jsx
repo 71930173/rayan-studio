@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown,
   Instagram, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X
@@ -120,6 +120,23 @@ export default function App() {
   const t = copy[lang];
   const rtl = lang === "ar";
 
+  useEffect(() => {
+    if (!selectedProduct && !cartOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setSelectedProduct(null);
+        setCartOpen(false);
+      }
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedProduct, cartOpen]);
+
   const visibleProducts = useMemo(() => products.filter((p) => {
     const categoryMatch = category === "All" || p.category === category;
     const searchMatch = !query || [p.name, p.ar, p.category, p.arCategory].join(" ").toLowerCase().includes(query.toLowerCase());
@@ -207,13 +224,13 @@ export default function App() {
           <div className="product-grid">
             {visibleProducts.map((product, index) => (
               <article className="product-card" key={product.id}>
-                <div className="product-image-wrap" onClick={() => openProduct(product)} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") openProduct(product); }}>
+                <div className="product-image-wrap" onClick={() => openProduct(product)}>
                   <img src={product.image} alt={rtl ? product.ar : product.name} loading="lazy" />
                   {product.tag && <span className="product-tag">{product.tag === "New" ? t.new : product.tag === "Bestseller" ? t.best : product.tag}</span>}
                   
-                  <button className="quick-add" onClick={() => openProduct(product)}><ArrowUpRight size={17} />{t.details}</button>
+                  <button className="quick-add" onClick={(event) => { event.stopPropagation(); openProduct(product); }}><ArrowUpRight size={17} />{t.details}</button>
                 </div>
-                <div className="product-info" onClick={() => openProduct(product)} role="button" tabIndex={0}>
+                <div className="product-info" onClick={() => openProduct(product)} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProduct(product); } }}>
                   <div><span className="product-category">{rtl ? product.arCategory : product.category}</span><span className="product-index">0{index + 1}</span></div>
                   <h3>{rtl ? product.ar : product.name}</h3>
                   <div className="price-row"><strong>${product.price.toFixed(2)}</strong>{product.oldPrice && <del>${product.oldPrice.toFixed(2)}</del>}</div>
