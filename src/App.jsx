@@ -39,7 +39,7 @@ const copy = {
     featured: "THE GOOD THINGS",
     featuredTitle: "Little details. Big difference.",
     viewAll: "View all pieces",
-    add: "Add to bag", details: "View details",
+    add: "Add to bag", details: "View details", color: "Colour", size: "Size", unavailable: "Sold out", lowStock: "Only {count} left", description: "Thoughtfully selected to bring a little more beauty to everyday moments.", galleryLabel: "Product gallery", close: "Close product details",
     sale: "Sale",
     new: "New",
     best: "Bestseller",
@@ -77,7 +77,7 @@ const copy = {
     featured: "اختياراتنا المميزة",
     featuredTitle: "تفاصيل صغيرة. فرق كبير.",
     viewAll: "عرض كل المنتجات",
-    add: "أضف إلى السلة", details: "عرض التفاصيل",
+    add: "أضف إلى السلة", details: "عرض التفاصيل", color: "اللون", size: "الحجم", unavailable: "نفد المخزون", lowStock: "بقي {count} فقط", description: "قطعة مختارة بعناية لتضيف لمسة من الجمال إلى تفاصيل يومك.", galleryLabel: "صور المنتج", close: "إغلاق تفاصيل المنتج",
     sale: "تخفيض",
     new: "جديد",
     best: "الأكثر مبيعاً",
@@ -240,6 +240,46 @@ export default function App() {
         <div className="footer-top"><a href="#top" className="wordmark footer-logo">RAYAN<span>STUDIO</span><i>.</i></a><p>{t.footerText}</p><a className="social-link" href="https://instagram.com" target="_blank" rel="noreferrer"><Instagram size={17} /> Instagram <ArrowUpRight size={13} /></a></div>
         <div className="footer-bottom"><span>{t.rights}</span><span>LEBANON · ONLINE STORE</span><a href="#top">BACK TO TOP ↑</a></div>
       </footer>
+
+      {selectedProduct && (() => {
+        const options = productOptions[selectedProduct.id];
+        const gallery = options.gallery;
+        const currentStock = stockFor(selectedProduct, selectedColor, selectedSize);
+        const chosenColor = options.colors.find((color) => color.name === selectedColor);
+        return <div className="product-modal-backdrop" onClick={() => setSelectedProduct(null)}>
+          <section className="product-modal" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+            <button className="product-modal-close" onClick={() => setSelectedProduct(null)} aria-label={t.close}><X size={20} /></button>
+            <div className="product-gallery">
+              <div className="product-main-image"><img src={gallery[activeImage]} alt={rtl ? selectedProduct.ar : selectedProduct.name} /></div>
+              <div className="product-thumbnails">{gallery.map((src, index) => <button key={selectedProduct.id + "-" + index} className={activeImage === index ? "product-thumb active" : "product-thumb"} onClick={() => setActiveImage(index)}><img src={src} alt={t.galleryLabel + " " + (index + 1)} /></button>)}</div>
+            </div>
+            <div className="product-detail-copy">
+              <span className="product-category">{rtl ? selectedProduct.arCategory : selectedProduct.category}</span>
+              <h2>{rtl ? selectedProduct.ar : selectedProduct.name}</h2>
+              <div className="detail-price"><strong>${selectedProduct.price.toFixed(2)}</strong>{selectedProduct.oldPrice && <del>${selectedProduct.oldPrice.toFixed(2)}</del>}</div>
+              <p className="detail-description">{t.description}</p>
+              <div className="variant-block"><div className="variant-heading"><span>{t.color}</span><strong>{rtl ? chosenColor?.ar : selectedColor}</strong></div>
+                <div className="color-options">{options.colors.map((color) => {
+                  const inStock = options.sizes.some((size) => stockFor(selectedProduct, color.name, size) > 0);
+                  return <button key={color.name} className={"color-option " + (selectedColor === color.name ? "active " : "") + (!inStock ? "sold-out" : "")} style={{ "--swatch": color.hex }} disabled={!inStock} onClick={() => { setSelectedColor(color.name); setSelectedSize(availableSizes(selectedProduct, color.name)[0] || ""); setSelectedQty(1); setActiveImage(0); }} aria-label={color.name} title={rtl ? color.ar : color.name}><span /></button>;
+                })}</div>
+              </div>
+              <div className="variant-block"><div className="variant-heading"><span>{t.size}</span></div>
+                <div className="size-options">{options.sizes.map((size) => {
+                  const inStock = stockFor(selectedProduct, selectedColor, size) > 0;
+                  return <button key={size} className={"size-option " + (selectedSize === size ? "active " : "") + (!inStock ? "sold-out" : "")} disabled={!inStock} onClick={() => { setSelectedSize(size); setSelectedQty(1); }}>{size}</button>;
+                })}</div>
+              </div>
+              <div className="detail-stock">{currentStock > 0 ? (currentStock <= 3 ? t.lowStock.replace("{count}", currentStock) : (rtl ? "متوفر في المخزون" : "In stock")) : t.unavailable}</div>
+              <div className="detail-purchase-row">
+                <div className="detail-quantity"><button disabled={selectedQty <= 1} onClick={() => setSelectedQty((qty) => Math.max(1, qty - 1))}><Minus size={14} /></button><span>{selectedQty}</span><button disabled={selectedQty >= currentStock} onClick={() => setSelectedQty((qty) => Math.min(currentStock, qty + 1))}><Plus size={14} /></button></div>
+                <button className="primary-button detail-add-button" disabled={!currentStock} onClick={() => addToCart(selectedProduct)}>{t.add}<ArrowRight size={17} /></button>
+              </div>
+              <div className="detail-assurance"><span><Check size={14} /> {rtl ? "اختيارات بجودة مدروسة" : "Thoughtfully selected quality"}</span><span><Check size={14} /> {rtl ? "تجربة تسوق آمنة" : "A considered shopping experience"}</span></div>
+            </div>
+          </section>
+        </div>;
+      })()}
 
       {notice && <div className="toast"><Check size={16} />{notice}</div>}
 
