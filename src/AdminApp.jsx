@@ -14,6 +14,21 @@ const ADMIN_TRANSLATIONS = {
   "المنتجات": "Products",
   "التصنيفات": "Categories",
   "الطلبات": "Orders",
+  "سلة المحذوفات": "Trash",
+  "استعادة": "Restore",
+  "حذف نهائياً": "Delete permanently",
+  "لا توجد منتجات محذوفة.": "The trash is empty.",
+  "هل تريد نقل هذا المنتج إلى سلة المحذوفات؟": "Move this product to the trash?",
+  "هل تريد استعادة هذا المنتج؟": "Restore this product?",
+  "هل تريد حذف هذا المنتج نهائياً؟ لا يمكن التراجع عن ذلك.": "Permanently delete this product? This cannot be undone.",
+  "تم نقل المنتج إلى سلة المحذوفات.": "Product moved to the trash.",
+  "تمت استعادة المنتج بنجاح.": "Product restored successfully.",
+  "تم حذف المنتج نهائياً.": "Product permanently deleted.",
+  "تعذّر نقل المنتج إلى سلة المحذوفات.": "Could not move the product to the trash.",
+  "تعذّرت استعادة المنتج.": "Could not restore the product.",
+  "تعذّر حذف المنتج نهائياً. قد يكون مرتبطاً بطلب سابق.": "Could not permanently delete the product. It may be linked to an existing order.",
+  "تأكيد العملية": "Confirm action",
+  "المنتج": "Product",
   "إعدادات المتجر": "Store settings",
   "مساحة العمل": "WORKSPACE",
   "مدير المتجر": "Store administrator",
@@ -166,6 +181,7 @@ const sections = [
   { id: "products", label: "المنتجات", icon: Package },
   { id: "categories", label: "التصنيفات", icon: Tags },
   { id: "orders", label: "الطلبات", icon: ClipboardList },
+  { id: "trash", label: "سلة المحذوفات", icon: Trash2 },
   { id: "settings", label: "إعدادات المتجر", icon: Settings },
 ];
 
@@ -195,6 +211,7 @@ export default function AdminApp() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [products, setProducts] = useState([]);
+  const [archivedProducts, setArchivedProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [orders, setOrders] = useState([]);
   const [settings, setSettings] = useState({});
@@ -251,14 +268,16 @@ export default function AdminApp() {
     if (!supabase || !authorized) return;
     setLoading(true); setError("");
     try {
-      const [productResult, categoryResult, orderResult, settingResult] = await Promise.all([
-        supabase.from("products").select("*, categories(id,name_en,name_ar), product_images(*), product_variants(*)").order("created_at", { ascending: false }),
+      const [productResult, archivedResult, categoryResult, orderResult, settingResult] = await Promise.all([
+        supabase.from("products").select("*, categories(id,name_en,name_ar), product_images(*), product_variants(*)").is("deleted_at", null).order("created_at", { ascending: false }),
+        supabase.from("products").select("*, categories(id,name_en,name_ar), product_images(*), product_variants(*)").not("deleted_at", "is", null).order("deleted_at", { ascending: false }),
         supabase.from("categories").select("*").order("sort_order"),
         supabase.from("orders").select("*, order_items(*)").order("created_at", { ascending: false }).limit(150),
         supabase.from("store_settings").select("*")
       ]);
-      for (const result of [productResult, categoryResult, orderResult, settingResult]) if (result.error) throw result.error;
+      for (const result of [productResult, archivedResult, categoryResult, orderResult, settingResult]) if (result.error) throw result.error;
       setProducts(productResult.data || []);
+      setArchivedProducts(archivedResult.data || []);
       setCategories(categoryResult.data || []);
       setOrders(orderResult.data || []);
       const map = {};
@@ -421,13 +440,28 @@ export default function AdminApp() {
   }
 
   async function deleteProduct(product) {
-    if (!window.confirm("حذف المنتج «" + product.name_ar + "»؟ لا يمكن التراجع عن هذا الإجراء.")) return;
+    const message = isArabic ? "هل تريد نقل هذا المنتج إلى سلة المحذوفات؟" : "Move this product to the trash?";
+    if (!window.confirm(message)) return;
+    const { error: updateError } = await supabase.from("products").update({ deleted_at: new Date().toISOString() }).eq("id", product.id);
+    if (updateError) setError(tx("تعذّر نقل المنتج إلى سلة المحذوفات."));
+    else { await loadData(); flash(tx("تم نقل المنتج إلى سلة المحذوفات.")); }
+  }
+
+  async function restoreProduct(product) {
+    if (!window.confirm(tx("هل تريد استعادة هذا المنتج؟"))) return;
+    const { error: restoreError } = await supabase.from("products").update({ deleted_at: null }).eq("id", product.id);
+    if (restoreError) setError(tx("تعذّرت استعادة المنتج."));
+    else { await loadData(); flash(tx("تمت استعادة المنتج بنجاح.")); }
+  }
+
+  async function permanentlyDeleteProduct(product) {
+    if (!window.confirm(tx("هل تريد حذف هذا المنتج نهائياً؟ لا يمكن التراجع عن ذلك."))) return;
     const paths = (product.product_images || []).map((image) => image.image_url.split("/product-images/")[1]?.split("?")[0]).filter(Boolean);
     const { error: deleteError } = await supabase.from("products").delete().eq("id", product.id);
-    if (deleteError) setError(deleteError.message);
+    if (deleteError) setError(tx("تعذّر حذف المنتج نهائياً. قد يكون مرتبطاً بطلب سابق."));
     else {
       if (paths.length) await supabase.storage.from("product-images").remove(paths);
-      await loadData(); flash("تم حذف المنتج.");
+      await loadData(); flash(tx("تم حذف المنتج نهائياً."));
     }
   }
 
@@ -517,6 +551,8 @@ export default function AdminApp() {
       </section>}
 
       {section === "products" && <section className="admin-section"><div className="admin-section-heading"><div><span className="admin-kicker">CATALOG MANAGEMENT</span><h2>{tx("إدارة المنتجات")}</h2><p>{tx("تحكّم بالأسعار والصور والألوان والمقاسات والمخزون.")}</p></div><button className="admin-primary" onClick={openNewProduct}><Plus size={17}/>{tx("منتج جديد")}</button></div><div className="admin-toolbar"><label><Search size={17}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={isArabic ? "ابحث عن منتج…" : "Search products…"}/></label><span>{filteredProducts.length} منتج</span></div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{tx("المنتج")}</th><th>{tx("التصنيف")}</th><th>{tx("السعر")}</th><th>{tx("المخزون")}</th><th>{tx("الحالة")}</th><th>{tx("الإجراءات")}</th></tr></thead><tbody>{filteredProducts.map((product) => { const units=(product.product_variants||[]).reduce((n,v)=>n+Number(v.stock_quantity||0),0); return <tr key={product.id}><td><div className="admin-product-cell"><img src={product.product_images?.find((i)=>i.is_primary)?.image_url || product.product_images?.[0]?.image_url || ""} alt=""/><div><strong>{isArabic ? product.name_ar : product.name_en}</strong><span>{product.name_en}</span></div></div></td><td>{(isArabic ? product.categories?.name_ar : product.categories?.name_en) || "—"}</td><td><strong>{money(product.price)}</strong>{product.compare_at_price && <del>{money(product.compare_at_price)}</del>}</td><td><strong>{units}</strong><small>{tx("وحدة")}</small></td><td><span className={"admin-publish " + (product.is_active ? "published" : "hidden")}>{product.is_active ? (isArabic ? "منشور" : "Published") : (isArabic ? "مخفي" : "Hidden")}</span></td><td><div className="admin-row-actions"><button title={tx("تعديل")} onClick={()=>openEditProduct(product)}><Pencil size={16}/></button><button title={product.is_active?tx("إخفاء"):tx("نشر")} onClick={()=>toggleProduct(product)}>{product.is_active?<EyeOff size={16}/>:<Eye size={16}/>}</button><button title={tx("حذف")} className="danger" onClick={()=>deleteProduct(product)}><Trash2 size={16}/></button></div></td></tr>; })}</tbody></table>{filteredProducts.length===0&&<div className="admin-empty">{tx("لا توجد منتجات مطابقة.")}</div>}</div></section>}
+
+      {section === "trash" && <section className="admin-section"><div className="admin-section-heading"><div><span className="admin-kicker">RECOVER DELETED ITEMS</span><h2>{tx("سلة المحذوفات")}</h2><p>{isArabic ? "يمكنك استعادة المنتجات أو حذفها نهائياً من هنا." : "Restore products or permanently remove them from here."}</p></div><span className="admin-count-badge">{archivedProducts.length} {isArabic ? "منتج" : "products"}</span></div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{tx("المنتج")}</th><th>{tx("السعر")}</th><th>{isArabic ? "تاريخ الحذف" : "Deleted on"}</th><th>{tx("الإجراءات")}</th></tr></thead><tbody>{archivedProducts.map((product) => <tr key={product.id}><td><div className="admin-product-cell"><img src={product.product_images?.find((i)=>i.is_primary)?.image_url || product.product_images?.[0]?.image_url || ""} alt=""/><div><strong>{isArabic ? product.name_ar : product.name_en}</strong><span>{product.name_en}</span></div></div></td><td><strong>{money(product.price)}</strong></td><td>{product.deleted_at ? new Date(product.deleted_at).toLocaleString(isArabic ? "ar-LB" : "en-US") : "—"}</td><td><div className="admin-row-actions"><button title={tx("استعادة")} onClick={()=>restoreProduct(product)}><Activity size={16}/></button><button title={tx("حذف نهائياً")} className="danger" onClick={()=>permanentlyDeleteProduct(product)}><Trash2 size={16}/></button></div></td></tr>)}</tbody></table>{archivedProducts.length===0&&<div className="admin-empty">{tx("لا توجد منتجات محذوفة.")}</div>}</div></section>}
 
       {section === "categories" && <section className="admin-section"><div className="admin-section-heading"><div><span className="admin-kicker">COLLECTIONS</span><h2>{tx("التصنيفات")}</h2><p>{tx("نظّم مجموعات المتجر بالعربية والإنجليزية.")}</p></div><button className="admin-primary" onClick={()=>openCategory()}><Plus size={17}/>{tx("إضافة تصنيف")}</button></div><div className="admin-category-grid">{categories.map((category) => <article key={category.id}><div className="admin-category-icon"><Tags/></div><div><h3>{category.name_ar}</h3><p>{category.name_en} · /{category.slug}</p></div><span>{products.filter((p)=>p.category_id===category.id).length} منتج</span><div className="admin-row-actions"><button onClick={()=>openCategory(category)}><Pencil size={16}/></button><button className="danger" onClick={()=>deleteCategory(category)}><Trash2 size={16}/></button></div></article>)}</div></section>}
 
