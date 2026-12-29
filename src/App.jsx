@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { fetchStorefront } from "./lib/storeApi";
+import { createGuestOrder, fetchStorefront } from "./lib/storeApi";
 import { isSupabaseConfigured } from "./lib/supabase";
 import AdminApp from "./AdminApp";
 import {
@@ -149,6 +149,11 @@ function StorefrontApp() {
     catch { return []; }
   });
   const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
+  const [completedOrder, setCompletedOrder] = useState(null);
+  const [checkoutForm, setCheckoutForm] = useState({ customer_name: "", customer_email: "", customer_phone: "", shipping_address: "", shipping_city: "", shipping_country: "Lebanon", customer_notes: "" });
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [favorites, setFavorites] = useState(() => {
     try { const stored = localStorage.getItem("rayan-studio-favorites"); return stored ? JSON.parse(stored) : []; }
@@ -196,11 +201,12 @@ function StorefrontApp() {
   }, [lang, rtl]);
 
   useEffect(() => {
-    if (!selectedProduct && !cartOpen && !favoritesOpen) return undefined;
+    if (!selectedProduct && !cartOpen && !favoritesOpen && !checkoutOpen) return undefined;
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setSelectedProduct(null);
         setCartOpen(false);
+        setCheckoutOpen(false);
         setFavoritesOpen(false);
         setMobileOpen(false);
         setMobileSearchOpen(false);
@@ -213,7 +219,7 @@ function StorefrontApp() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [selectedProduct, cartOpen, favoritesOpen]);
+  }, [selectedProduct, cartOpen, favoritesOpen, checkoutOpen]);
 
   const visibleProducts = useMemo(() => catalogProducts.filter((p) => {
     const categoryMatch = category === "All" || (p.categorySlug || p.category) === category;
@@ -269,6 +275,23 @@ function StorefrontApp() {
     window.setTimeout(() => setNotice(""), 2200);
   };
   const changeQty = (variantKey, amount) => setCart((current) => current.map((item) => item.variantKey === variantKey ? { ...item, qty: Math.min(stockFor(item, item.color, item.size), item.qty + amount) } : item).filter((item) => item.qty > 0));
+
+  const submitCheckout = async (event) => {
+    event.preventDefault();
+    if (checkoutBusy || !cart.length) return;
+    setCheckoutBusy(true); setCheckoutError("");
+    try {
+      const items = cart.map((item) => ({ variant_id: item.variantId || catalogOptions[item.id]?.variantIds?.[item.color + "|" + item.size], quantity: item.qty }));
+      if (items.some((item) => !item.variant_id)) throw new Error("stale-cart");
+      const result = await createGuestOrder({ ...checkoutForm, items });
+      setCompletedOrder(result); setCart([]);
+    } catch (error) {
+      console.error("Rayan Studio checkout failed:", error);
+      const message = String(error?.message || "");
+      setCheckoutError(message === "stale-cart" ? (rtl ? "بعض المنتجات قديمة في السلة. احذفها وأضفها مجدداً." : "Some bag items are outdated. Remove them and add them again.") : message.includes("Insufficient stock") || message.includes("no longer available") ? (rtl ? "تغيّرت الكمية المتوفرة لأحد المنتجات. حدّث السلة وحاول مجدداً." : "Stock availability has changed. Review your bag and try again.") : message.includes("valid customer") ? (rtl ? "يرجى التأكد من الاسم ورقم الهاتف وعنوان التوصيل." : "Please check your name, phone number and delivery address.") : (rtl ? "تعذّر إرسال الطلب الآن. تحقق من البيانات وحاول مجدداً." : "Your order could not be submitted. Check your details and try again."));
+    } finally { setCheckoutBusy(false); }
+  };
+  const closeCheckout = () => { setCheckoutOpen(false); setCompletedOrder(null); setCheckoutError(""); };
 
   const categoryLabel = (item) => rtl ? item.name_ar : item.name_en;
 
@@ -448,14 +471,52 @@ function StorefrontApp() {
         </aside>
       </div>}
 
-      {notice && <div className="toast"><Check size={16} />{notice}</div>}
+      {checkoutOpen && <div className="checkout-backdrop" onClick={closeCheckout}>
+        <section className="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title" dir={rtl ? "rtl" : "ltr"} onClick={(event) => event.stopPropagation()}>
+          <button type="button" className="checkout-close" onClick={closeCheckout} aria-label={rtl ? "إغلاق" : "Close"}><X size={19} /></button>
+          {completedOrder ? <div className="checkout-success">
+            <span className="checkout-success-mark"><Check size={27} /></span>
+            <div className="section-kicker">{rtl ? "تم استلام طلبك" : "ORDER RECEIVED"}</div>
+            <h2 id="checkout-title">{rtl ? "شكراً لطلبك." : "Thank you for your order."}</h2>
+            <p>{rtl ? "تم إرسال طلبك بنجاح. سنتواصل معك لتأكيد تفاصيل التوصيل." : "Your order has been placed successfully. We will contact you to confirm delivery details."}</p>
+            <div className="checkout-order-number"><span>{rtl ? "رقم الطلب" : "Order number"}</span><strong>{completedOrder.order_number}</strong></div>
+            <div className="checkout-order-number"><span>{rtl ? "الإجمالي" : "Order total"}</span><strong>$ {Number(completedOrder.total || 0).toFixed(2)}</strong></div>
+            <p className="checkout-payment-note">{rtl ? "طريقة الدفع: نقداً عند الاستلام" : "Payment: Cash on delivery"}</p>
+            <button type="button" className="primary-button checkout-submit" onClick={closeCheckout}>{rtl ? "متابعة التسوق" : "Continue shopping"}<ArrowRight size={16} /></button>
+          </div> : <>
+            <div className="section-kicker">{rtl ? "خطوة أخيرة" : "ONE LAST STEP"}</div>
+            <h2 id="checkout-title">{rtl ? "تفاصيل التوصيل" : "Delivery details"}</h2>
+            <p className="checkout-intro">{rtl ? "أدخل معلوماتك لإرسال الطلب. الدفع نقداً عند الاستلام." : "Enter your details to place your order. Payment is cash on delivery."}</p>
+            <div className="checkout-order-summary"><span>{cartCount} {rtl ? "منتجات" : "items"}</span><strong>$ {subtotal.toFixed(2)}</strong></div>
+            <form className="checkout-form" onSubmit={submitCheckout}>
+              <label>{rtl ? "الاسم الكامل *" : "Full name *"}<input required minLength={2} maxLength={120} autoComplete="name" value={checkoutForm.customer_name} onChange={(e) => setCheckoutForm((v) => ({ ...v, customer_name: e.target.value }))} /></label>
+              <div className="checkout-form-row">
+                <label>{rtl ? "رقم الهاتف *" : "Phone number *"}<input required minLength={5} maxLength={40} type="tel" autoComplete="tel" value={checkoutForm.customer_phone} onChange={(e) => setCheckoutForm((v) => ({ ...v, customer_phone: e.target.value }))} /></label>
+                <label>{rtl ? "البريد الإلكتروني" : "Email (optional)"}<input type="email" maxLength={254} autoComplete="email" value={checkoutForm.customer_email} onChange={(e) => setCheckoutForm((v) => ({ ...v, customer_email: e.target.value }))} /></label>
+              </div>
+              <label>{rtl ? "عنوان التوصيل *" : "Delivery address *"}<input required minLength={5} maxLength={500} autoComplete="street-address" value={checkoutForm.shipping_address} onChange={(e) => setCheckoutForm((v) => ({ ...v, shipping_address: e.target.value }))} /></label>
+              <div className="checkout-form-row">
+                <label>{rtl ? "المدينة" : "City"}<input maxLength={120} autoComplete="address-level2" value={checkoutForm.shipping_city} onChange={(e) => setCheckoutForm((v) => ({ ...v, shipping_city: e.target.value }))} /></label>
+                <label>{rtl ? "البلد" : "Country"}<input required maxLength={120} autoComplete="country-name" value={checkoutForm.shipping_country} onChange={(e) => setCheckoutForm((v) => ({ ...v, shipping_country: e.target.value }))} /></label>
+              </div>
+              <label>{rtl ? "ملاحظات إضافية (اختياري)" : "Order notes (optional)"}<textarea rows={2} maxLength={1000} value={checkoutForm.customer_notes} onChange={(e) => setCheckoutForm((v) => ({ ...v, customer_notes: e.target.value }))} /></label>
+              {checkoutError && <p className="checkout-error" role="alert">{checkoutError}</p>}
+              <div className="checkout-order-summary"><span>{rtl ? "الإجمالي قبل التوصيل" : "Subtotal before delivery"}</span><strong>$ {subtotal.toFixed(2)}</strong></div>
+              <button type="submit" className="primary-button checkout-submit" disabled={checkoutBusy || !cart.length}>{checkoutBusy ? (rtl ? "جارٍ إرسال الطلب..." : "Placing order...") : (rtl ? "تأكيد الطلب — الدفع عند الاستلام" : "Place order — cash on delivery")}<ArrowRight size={16} /></button>
+              <p className="checkout-secure-note">{rtl ? "لن يتم خصم أي مبلغ إلكترونياً." : "No online payment will be taken."}</p>
+            </form>
+          </>}
+        </section>
+      </div>}
+
+      {notice && <div className="toast"><Check size={16} />{notice}</div>
 
       {cartOpen && <div className="drawer-backdrop" onClick={() => setCartOpen(false)}>
         <aside className="cart-drawer" onClick={(e) => e.stopPropagation()}>
           <div className="drawer-header"><h2>{t.bag} <span>({cartCount})</span></h2><button className="icon-button" onClick={() => setCartOpen(false)} aria-label="Close bag"><X /></button></div>
           {cart.length === 0 ? <div className="empty-cart"><ShoppingBag size={34} /><p>{t.empty}</p><button className="primary-button" onClick={() => setCartOpen(false)}>{t.continue}<ArrowLeft size={16} /></button></div> : <>
             <div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.variantKey}><img src={item.image} alt="" /><div className="cart-item-info"><h3>{rtl ? item.ar : item.name}</h3><p className="cart-variant">{item.color} · {item.size}</p><strong>${item.price.toFixed(2)}</strong><div className="quantity-control"><button onClick={() => changeQty(item.variantKey, -1)} aria-label="Decrease quantity"><Minus size={13} /></button><span>{item.qty}</span><button onClick={() => changeQty(item.variantKey, 1)} aria-label="Increase quantity"><Plus size={13} /></button></div></div><button className="remove-item" onClick={() => changeQty(item.variantKey, -item.qty)}><X size={15} /></button></div>)}</div>
-            <div className="cart-summary"><div><span>{t.subtotal}</span><strong>${subtotal.toFixed(2)}</strong></div><p>Shipping and taxes calculated at checkout.</p><button className="primary-button checkout-button" onClick={() => setNotice(rtl ? "سيتم تفعيل إتمام الطلب بعد ربط المتجر" : "Checkout will be enabled after store setup")}>{t.checkout}<ArrowRight size={17} /></button></div>
+            <div className="cart-summary"><div><span>{t.subtotal}</span><strong>${subtotal.toFixed(2)}</strong></div><p>{rtl ? "تُحسب رسوم التوصيل عند تأكيد الطلب." : "Delivery fees are calculated when your order is placed."}</p><button className="primary-button checkout-button" onClick={() => { setCartOpen(false); setCheckoutError(""); setCompletedOrder(null); setCheckoutOpen(true); }}>{t.checkout}<ArrowRight size={17} /></button></div>
           </>}
         </aside>
       </div>}
