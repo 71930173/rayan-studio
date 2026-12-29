@@ -60,7 +60,7 @@ export async function fetchStorefront() {
       slug: row.slug,
       name: row.name_en,
       ar: row.name_ar,
-      category: row.categories?.slug || "All",
+      category: row.categories?.name_en || "All",
       arCategory: row.categories?.name_ar || "",
       price: Number(row.price),
       oldPrice: row.compare_at_price == null ? null : Number(row.compare_at_price),
