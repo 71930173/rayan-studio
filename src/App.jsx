@@ -299,7 +299,23 @@ function StorefrontApp() {
     if (checkoutBusy || !cart.length) return;
     setCheckoutBusy(true); setCheckoutError("");
     try {
-      const items = cart.map((item) => ({ variant_id: item.variantId || catalogOptions[item.id]?.variantIds?.[item.color + "|" + item.size], quantity: item.qty }));
+      // Resolve every cart line against a fresh database catalog at checkout.
+      // Never rely on a possibly stale variant ID stored in localStorage.
+      const { products: liveProducts, options: liveOptions } = await fetchStorefront();
+      const normalize = (value) => String(value || "").trim().toLocaleLowerCase();
+      const items = cart.map((item) => {
+        const product = liveProducts.find((candidate) =>
+          (item.slug && candidate.slug === item.slug) ||
+          (candidate.id === item.id) ||
+          (normalize(item.name) && normalize(candidate.name) === normalize(item.name)) ||
+          (normalize(item.ar) && normalize(candidate.ar) === normalize(item.ar))
+        );
+        if (!product) return { variant_id: null, quantity: item.qty };
+        const variants = liveOptions[product.id]?.variantIds || {};
+        const wanted = normalize(item.color) + "|" + normalize(item.size);
+        const variantId = Object.entries(variants).find(([key]) => normalize(key) === wanted)?.[1];
+        return { variant_id: variantId || null, quantity: item.qty };
+      });
       if (items.some((item) => !item.variant_id)) throw new Error("stale-cart");
       const result = await createGuestOrder({ ...checkoutForm, items });
       setCompletedOrder(result); setCart([]);
