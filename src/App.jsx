@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { fetchStorefront } from "./lib/storeApi";
+import { isSupabaseConfigured } from "./lib/supabase";
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown,
   ChevronLeft, ChevronRight, Heart, Instagram, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X
@@ -130,6 +132,8 @@ const getPageItems = (current, total) => {
 };
 
 export default function App() {
+  const [catalogProducts, setCatalogProducts] = useState(catalogProducts);
+  const [catalogOptions, setCatalogOptions] = useState(catalogOptions);
   const [lang, setLang] = useState("en");
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
@@ -152,6 +156,20 @@ export default function App() {
   const [selectedQty, setSelectedQty] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!isSupabaseConfigured) return undefined;
+    let cancelled = false;
+    fetchStorefront()
+      .then(({ catalogProducts: remoteProducts, options: remoteOptions }) => {
+        if (!cancelled && remoteProducts.length) {
+          setCatalogProducts(remoteProducts);
+          setCatalogOptions(remoteOptions);
+        }
+      })
+      .catch((error) => console.error("Rayan Studio catalog could not be loaded:", error));
+    return () => { cancelled = true; };
+  }, []);
+
   useEffect(() => {
     try { localStorage.setItem("rayan-studio-favorites", JSON.stringify(favorites)); } catch { /* Storage may be unavailable. */ }
   }, [favorites]);
@@ -188,7 +206,7 @@ export default function App() {
     };
   }, [selectedProduct, cartOpen, favoritesOpen]);
 
-  const visibleProducts = useMemo(() => products.filter((p) => {
+  const visibleProducts = useMemo(() => catalogProducts.filter((p) => {
     const categoryMatch = category === "All" || p.category === category;
     const searchMatch = !query || [p.name, p.ar, p.category, p.arCategory].join(" ").toLowerCase().includes(query.toLowerCase());
     return categoryMatch && searchMatch;
@@ -212,18 +230,18 @@ export default function App() {
   }, [query]);
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
-  const favoriteProducts = products.filter((product) => favorites.includes(product.id));
+  const favoriteProducts = catalogProducts.filter((product) => favorites.includes(product.id));
   const toggleFavorite = (productId) => setFavorites((current) => current.includes(productId) ? current.filter((id) => id !== productId) : [...current, productId]);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
-  const stockFor = (product, color, size) => productOptions[product.id].stock[color + "|" + size] || 0;
-  const availableSizes = (product, color) => productOptions[product.id].sizes.filter((size) => stockFor(product, color, size) > 0);
-  const outOfStockProducts = products.filter((product) => {
-    const options = productOptions[product.id];
+  const stockFor = (product, color, size) => catalogOptions[product.id]?.stock?.[color + "|" + size] ?? productOptions[product.id]?.stock?.[color + "|" + size] ?? 0;
+  const availableSizes = (product, color) => catalogOptions[product.id].sizes.filter((size) => stockFor(product, color, size) > 0);
+  const outOfStockProducts = catalogProducts.filter((product) => {
+    const options = catalogOptions[product.id] || productOptions[product.id];
     return options.colors.every((color) => options.sizes.every((size) => stockFor(product, color.name, size) === 0));
   });
   const openProduct = (product) => {
-    const options = productOptions[product.id];
+    const options = catalogOptions[product.id];
     const firstColor = options.colors.find((color) => options.sizes.some((size) => stockFor(product, color.name, size) > 0));
     const firstSize = firstColor ? availableSizes(product, firstColor.name)[0] : options.sizes[0];
     setSelectedProduct(product); setSelectedColor(firstColor?.name || options.colors[0].name);
@@ -235,7 +253,8 @@ export default function App() {
     const variantKey = product.id + "-" + color + "-" + size;
     setCart((current) => {
       const found = current.find((item) => item.variantKey === variantKey);
-      return found ? current.map((item) => item.variantKey === variantKey ? { ...item, qty: Math.min(available, item.qty + quantity) } : item) : [...current, { ...product, color, size, variantKey, qty: quantity }];
+      const variantId = catalogOptions[product.id]?.variantIds?.[color + "|" + size];
+      return found ? current.map((item) => item.variantKey === variantKey ? { ...item, qty: Math.min(available, item.qty + quantity) } : item) : [...current, { ...product, color, size, variantKey, variantId, qty: quantity }];
     });
     setSelectedProduct(null); setNotice(rtl ? "تمت إضافة المنتج إلى السلة" : "Added to your bag");
     window.setTimeout(() => setNotice(""), 2200);
@@ -294,7 +313,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="products-section section-wrap" id="shop">
+        <section className="catalogProducts-section section-wrap" id="shop">
           <div className="section-heading">
             <div><div className="section-kicker">{t.featured}</div><h2>{query ? t.searchResults : t.featuredTitle}</h2></div>
             <a href="#shop" className="text-link" onClick={() => { setCategory("All"); setQuery(""); }}>{t.viewAll}<ArrowUpRight size={16} /></a>
@@ -336,7 +355,7 @@ export default function App() {
           </nav>}
         </section>
 
-        {outOfStockProducts.length > 0 && <section className="products-section out-of-stock-section section-wrap" aria-labelledby="out-of-stock-title">
+        {outOfStockProducts.length > 0 && <section className="catalogProducts-section out-of-stock-section section-wrap" aria-labelledby="out-of-stock-title">
           <div className="section-heading">
             <div><div className="section-kicker">{t.outOfStockEyebrow}</div><h2 id="out-of-stock-title">{t.outOfStockTitle}</h2></div>
           </div>
@@ -376,7 +395,7 @@ export default function App() {
       </footer>
 
       {selectedProduct && (() => {
-        const options = productOptions[selectedProduct.id];
+        const options = catalogOptions[selectedProduct.id] || productOptions[selectedProduct.id];
         const gallery = options.gallery;
         const currentStock = stockFor(selectedProduct, selectedColor, selectedSize);
         const chosenColor = options.colors.find((color) => color.name === selectedColor);
