@@ -128,7 +128,10 @@ export default function App() {
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(() => {
+    try { const stored = localStorage.getItem("rayan-studio-cart"); return stored ? JSON.parse(stored) : []; }
+    catch { return []; }
+  });
   const [cartOpen, setCartOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [favorites, setFavorites] = useState(() => {
@@ -147,15 +150,22 @@ export default function App() {
     try { localStorage.setItem("rayan-studio-favorites", JSON.stringify(favorites)); } catch { /* Storage may be unavailable. */ }
   }, [favorites]);
 
+  useEffect(() => {
+    try { localStorage.setItem("rayan-studio-cart", JSON.stringify(cart)); } catch { /* Storage may be unavailable. */ }
+  }, [cart]);
+
   const t = copy[lang];
   const rtl = lang === "ar";
 
   useEffect(() => {
-    if (!selectedProduct && !cartOpen) return undefined;
+    if (!selectedProduct && !cartOpen && !favoritesOpen) return undefined;
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setSelectedProduct(null);
         setCartOpen(false);
+        setFavoritesOpen(false);
+        setMobileOpen(false);
+        setMobileSearchOpen(false);
       }
     };
     const previousOverflow = document.body.style.overflow;
@@ -165,7 +175,7 @@ export default function App() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [selectedProduct, cartOpen]);
+  }, [selectedProduct, cartOpen, favoritesOpen]);
 
   const visibleProducts = useMemo(() => products.filter((p) => {
     const categoryMatch = category === "All" || p.category === category;
@@ -238,7 +248,7 @@ export default function App() {
           <button className="icon-button favorites-button" aria-label={t.favorites} onClick={() => setFavoritesOpen(true)}>
             <Heart size={19} /><span className="bag-label">{t.favorites}</span>{favorites.length > 0 && <b className="bag-count">{favorites.length}</b>}
           </button>
-          <button className="icon-button bag-button" aria-label="Open shopping bag" onClick={() => setCartOpen(true)}>
+          <button className="icon-button bag-button" aria-label={rtl ? "فتح سلة المشتريات" : "Open shopping bag"} onClick={() => setCartOpen(true)}>
             <ShoppingBag size={19} /><span className="bag-label">{t.bag}</span>{cartCount > 0 && <b className="bag-count">{cartCount}</b>}
           </button>
         </div>
@@ -283,7 +293,7 @@ export default function App() {
           <div className="product-grid">
             {paginatedProducts.map((product, index) => (
               <article className="product-card" key={product.id}>
-                <div className="product-image-wrap" onClick={() => openProduct(product)}>
+                <div className="product-image-wrap" role="button" tabIndex={0} aria-label={(rtl ? "عرض تفاصيل " + product.ar : "View details for " + product.name)} onClick={() => openProduct(product)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProduct(product); } }}>
                   <img src={product.image} alt={rtl ? product.ar : product.name} loading="lazy" />
                   {product.tag && <span className="product-tag">{product.tag === "New" ? t.new : product.tag === "Bestseller" ? t.best : product.tag}</span>}
                   
@@ -319,7 +329,7 @@ export default function App() {
         <section className="newsletter-section">
           <div className="newsletter-mark">R.</div>
           <div><div className="section-kicker">A GOOD THING IN YOUR INBOX</div><h2>{t.newsletter}</h2><p>{t.newsletterText}</p></div>
-          <form className="newsletter-form" onSubmit={(e) => { e.preventDefault(); setNotice(rtl ? "شكراً لاشتراكك!" : "Thank you for subscribing!"); e.currentTarget.reset(); window.setTimeout(() => setNotice(""), 2500); }}><input type="email" required placeholder={t.email} /><button type="submit" aria-label={t.subscribe}><ArrowRight size={19} /></button></form>
+          <div className="newsletter-form newsletter-coming-soon"><span>{rtl ? "قريباً — نعمل على تجهيز رسالتنا البريدية." : "Coming soon — our newsletter is being prepared."}</span></div>
         </section>
       </main>
 
