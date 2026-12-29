@@ -467,3 +467,33 @@
  .detail-quantity button{width:27px}
  .detail-assurance{margin-top:7px;padding-top:7px;gap:4px}
 }
+
+
+/* Final launch polish: honest newsletter state, keyboard access and safe-area spacing */
+.newsletter-coming-soon{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  min-height:54px;
+  padding:0 18px;
+  border:1px solid var(--line);
+  color:var(--muted);
+  background:rgba(255,255,255,.28);
+  font-size:11px;
+  line-height:1.7;
+}
+.product-image-wrap{cursor:pointer}
+.quick-add:focus-visible,.product-info:focus-visible{
+  outline:2px solid var(--olive,#777a60);
+  outline-offset:4px;
+}
+.drawer-backdrop,.favorites-backdrop{padding-bottom:env(safe-area-inset-bottom)}
+.cart-drawer{
+  padding-bottom:max(24px,env(safe-area-inset-bottom));
+}
+@media(max-width:700px){
+  .newsletter-coming-soon{min-height:48px;padding:10px 13px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
