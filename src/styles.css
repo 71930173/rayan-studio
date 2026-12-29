@@ -211,3 +211,72 @@
  .favorites-button .bag-label{display:none}
  .favorite-detail-button{font-size:9px;margin-top:13px}
 }
+
+
+/* Refined small-screen product details */
+@media(max-width:760px){
+ .product-modal-backdrop{padding:0;align-items:end;overscroll-behavior:contain}
+ .product-modal{width:100%;max-height: min(94dvh, 900px);padding-bottom:env(safe-area-inset-bottom);overscroll-behavior:contain}
+ .product-gallery{padding:12px 14px 9px}
+ .product-main-image{height:clamp(165px,34svh,285px)}
+ .product-thumbnails{gap:7px;margin-top:8px}
+ .product-thumb{width:49px;height:53px}
+ .product-detail-copy{padding:18px 18px 16px;min-width:0}
+ .product-detail-copy h2{font-size:clamp(23px,6vw,28px);overflow-wrap:anywhere}
+ .favorite-detail-button{margin:10px 0 0;min-height:36px;padding:8px 11px}
+ .detail-description{margin:10px 0 12px;font-size:10px;line-height:1.7}
+ .variant-block{padding:10px 0}
+ .variant-heading{margin-bottom:10px}
+ .color-options{gap:13px}
+ .size-options{gap:7px}
+ .size-option{min-width:62px;min-height:36px;padding:0 10px}
+ .detail-stock{margin:3px 0 10px}
+ .detail-purchase-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:stretch;position:sticky;bottom:0;z-index:4;padding:10px 0 max(10px,env(safe-area-inset-bottom));margin:0;background:linear-gradient(to bottom,rgba(248,247,243,.92),var(--paper) 24%)}
+ .detail-quantity{height:48px}
+ .detail-quantity button{width:31px}
+ .detail-quantity span{min-width:20px}
+ .detail-add-button{height:48px;min-height:48px;min-width:0;width:100%;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;flex-wrap:nowrap;font-size:clamp(9px,2.8vw,11px);letter-spacing:0;line-height:1}
+ .detail-add-button svg{flex:0 0 16px;width:16px;height:16px}
+ .detail-assurance{display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px;padding-top:11px;font-size:9px}
+ .product-modal-close{top:10px;right:10px;width:34px;height:34px}
+ .rtl .product-modal-close{right:auto;left:10px}
+}
+@media(max-width:360px){
+ .product-gallery{padding:10px 11px 7px}
+ .product-main-image{height:clamp(145px,30svh,225px)}
+ .product-detail-copy{padding:15px 14px 12px}
+ .detail-purchase-row{grid-template-columns:94px minmax(0,1fr);gap:7px}
+ .detail-quantity button{width:29px}
+ .detail-add-button{padding:0 8px;gap:6px;font-size:9px}
+ .detail-assurance{font-size:8px}
+}
+.rtl .detail-add-button{direction:rtl}
+
+/* Editorial pagination treatment */
+.catalog-pagination{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;margin:58px auto 0;padding:22px 24px 25px;max-width:760px;background:linear-gradient(135deg,#f1f0e9,#f8f7f3 68%);border:1px solid #e6e4dc;box-shadow:0 12px 35px #30332908}
+.pagination-meta{display:flex;align-items:center;gap:6px;color:#898a80;font-size:10px;white-space:nowrap}
+.pagination-meta strong{color:#45473e;font-weight:600}
+.pagination-controls{display:flex;align-items:center;gap:6px}
+.pagination-arrow,.pagination-number{height:38px;min-width:38px;display:grid;place-items:center;border:1px solid transparent;background:transparent;color:#696b60;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.pagination-arrow{border-color:#deddd4;background:#f8f7f3}
+.pagination-arrow:hover:not(:disabled){border-color:#777a60;color:#555844;transform:translateY(-2px)}
+.pagination-arrow:disabled{opacity:.3;cursor:not-allowed}
+.pagination-number{font-family:var(--serif);font-size:15px}
+.pagination-number:hover{background:#e9e8df}
+.pagination-number.active{background:#34372e;color:#f8f7f3;border-color:#34372e;box-shadow:0 5px 13px #34372e25}
+.pagination-ellipsis{width:19px;text-align:center;color:#a2a297;font-size:15px}
+.pagination-progress{position:absolute;bottom:0;left:0;right:0;height:2px;background:#e7e5dc;overflow:hidden}
+.pagination-progress span{display:block;height:100%;background:linear-gradient(90deg,#777a60,#b0ad91);transition:width .35s ease}
+.rtl .pagination-arrow svg{transform:scaleX(-1)}
+@media(max-width:700px){
+ .catalog-pagination{margin-top:36px;padding:16px 12px 19px;gap:12px;flex-direction:column;align-items:stretch}
+ .pagination-meta{justify-content:center;font-size:9px}
+ .pagination-controls{justify-content:center;gap:4px}
+ .pagination-arrow,.pagination-number{height:36px;min-width:35px}
+ .pagination-number{font-size:14px}
+ .pagination-ellipsis{width:12px}
+}
+@media(max-width:360px){
+ .pagination-controls{gap:2px}
+ .pagination-arrow,.pagination-number{height:33px;min-width:31px}
+}
