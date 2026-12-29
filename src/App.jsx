@@ -298,7 +298,7 @@ export default function App() {
           <div className="product-grid">
             {paginatedProducts.map((product, index) => (
               <article className="product-card" key={product.id}>
-                <div className="product-image-wrap" role="button" tabIndex={0} aria-label={(rtl ? "عرض تفاصيل " + product.ar : "View details for " + product.name)} onClick={() => openProduct(product)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProduct(product); } }}>
+                <div className="product-image-wrap" onClick={() => openProduct(product)}>
                   <img src={product.image} alt={rtl ? product.ar : product.name} loading="lazy" />
                   {product.tag && <span className="product-tag">{product.tag === "New" ? t.new : product.tag === "Bestseller" ? t.best : product.tag}</span>}
                   
