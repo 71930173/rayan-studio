@@ -459,6 +459,6 @@ function StorefrontApp() {
 }
 
 export default function App() {
-  const adminPath = window.location.pathname.replace(/\\/+$/, "").endsWith("/admin") || window.location.hash === "#admin";
+  const adminPath = window.location.hash === "#admin" || window.location.pathname.endsWith("/admin");
   return adminPath ? <AdminApp /> : <StorefrontApp />;
 }
