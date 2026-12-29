@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown,
-  Heart, Instagram, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X
+  ChevronLeft, ChevronRight, Heart, Instagram, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X
 } from "lucide-react";
 
 const products = [
@@ -62,6 +62,7 @@ const copy = {
     noResults: "No pieces found. Try another search.",
     clearSearch: "Clear search and view all pieces",
     favorites: "Favorites", saved: "Saved pieces", emptyFavorites: "Your saved pieces will appear here.", removeFavorite: "Remove", viewDetails: "View details",
+    showing: "Showing", pageOf: "of", pieces: "pieces", previous: "Previous page", next: "Next page",
     language: "العربية",
   },
   ar: {
@@ -102,16 +103,31 @@ const copy = {
     noResults: "لم نعثر على منتجات تطابق بحثك.",
     clearSearch: "مسح البحث وعرض كل المنتجات",
     favorites: "المفضلة", saved: "منتجاتك المفضلة", emptyFavorites: "لم تحفظ أي منتجات بعد.", removeFavorite: "إزالة", viewDetails: "عرض التفاصيل",
+    showing: "عرض", pageOf: "من", pieces: "منتجات", previous: "الصفحة السابقة", next: "الصفحة التالية",
     language: "English",
   },
 };
 
 const categoryKeys = ["All", "Decor", "Kitchen", "Living"];
+const PRODUCTS_PER_PAGE = 12;
+const getPageItems = (current, total) => {
+  if (total <= 5) return Array.from({ length: total }, (_, index) => index + 1);
+  const pages = new Set([1, total, current, current - 1, current + 1]);
+  if (current <= 3) [2, 3, 4].forEach((page) => pages.add(page));
+  if (current >= total - 2) [total - 3, total - 2, total - 1].forEach((page) => pages.add(page));
+  const sorted = [...pages].filter((page) => page >= 1 && page <= total).sort((a, b) => a - b);
+  return sorted.reduce((items, page, index) => {
+    if (index && page - sorted[index - 1] > 1) items.push("ellipsis-" + page);
+    items.push(page);
+    return items;
+  }, []);
+};
 
 export default function App() {
   const [lang, setLang] = useState("en");
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
@@ -156,6 +172,15 @@ export default function App() {
     const searchMatch = !query || [p.name, p.ar, p.category, p.arCategory].join(" ").toLowerCase().includes(query.toLowerCase());
     return categoryMatch && searchMatch;
   }), [category, query]);
+  const totalPages = Math.ceil(visibleProducts.length / PRODUCTS_PER_PAGE);
+  const activePage = Math.min(currentPage, Math.max(totalPages, 1));
+  const paginatedProducts = useMemo(() => visibleProducts.slice((activePage - 1) * PRODUCTS_PER_PAGE, activePage * PRODUCTS_PER_PAGE), [visibleProducts, activePage]);
+  const pageItems = getPageItems(activePage, totalPages);
+  useEffect(() => { setCurrentPage(1); }, [category, query]);
+  const goToPage = (page) => {
+    setCurrentPage(Math.max(1, Math.min(totalPages, page)));
+    document.getElementById("shop")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   useEffect(() => {
     if (!query.trim()) return undefined;
@@ -256,7 +281,7 @@ export default function App() {
           </form>
           {query.trim() && <div className="search-feedback">{visibleProducts.length} {rtl ? "منتجات" : visibleProducts.length === 1 ? "piece found" : "pieces found"}</div>}
           <div className="product-grid">
-            {visibleProducts.map((product, index) => (
+            {paginatedProducts.map((product, index) => (
               <article className="product-card" key={product.id}>
                 <div className="product-image-wrap" onClick={() => openProduct(product)}>
                   <img src={product.image} alt={rtl ? product.ar : product.name} loading="lazy" />
@@ -265,7 +290,7 @@ export default function App() {
                   <button className="quick-add" onClick={(event) => { event.stopPropagation(); openProduct(product); }}><ArrowUpRight size={17} />{t.details}</button>
                 </div>
                 <div className="product-info" onClick={() => openProduct(product)} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProduct(product); } }}>
-                  <div><span className="product-category">{rtl ? product.arCategory : product.category}</span><span className="product-index">0{index + 1}</span></div>
+                  <div><span className="product-category">{rtl ? product.arCategory : product.category}</span><span className="product-index">{String((activePage - 1) * PRODUCTS_PER_PAGE + index + 1).padStart(2, "0")}</span></div>
                   <h3>{rtl ? product.ar : product.name}</h3>
                   <div className="price-row"><strong>${product.price.toFixed(2)}</strong>{product.oldPrice && <del>${product.oldPrice.toFixed(2)}</del>}</div>
                 </div>
@@ -273,6 +298,17 @@ export default function App() {
             ))}
             {visibleProducts.length === 0 && <div className="no-results"><span className="no-results-mark"><Search size={22} /></span><strong>{t.noResults}</strong><p>{rtl ? "جرّب اسماً أو تصنيفاً مختلفاً." : "Try a different product name or category."}</p><button type="button" onClick={() => { setQuery(""); setCategory("All"); }}>{t.clearSearch}</button></div>}
           </div>
+          {totalPages > 1 && <nav className="catalog-pagination" aria-label={rtl ? "التنقل بين صفحات المنتجات" : "Product pages"}>
+            <div className="pagination-meta"><span>{t.showing}</span> <strong>{(activePage - 1) * PRODUCTS_PER_PAGE + 1}–{Math.min(activePage * PRODUCTS_PER_PAGE, visibleProducts.length)}</strong> <span>{t.pageOf}</span> <strong>{visibleProducts.length}</strong> <span>{t.pieces}</span></div>
+            <div className="pagination-controls">
+              <button type="button" className="pagination-arrow" onClick={() => goToPage(activePage - 1)} disabled={activePage === 1} aria-label={t.previous}><ChevronLeft size={17} /></button>
+              {pageItems.map((item) => typeof item === "number"
+                ? <button type="button" key={"page-" + item} className={activePage === item ? "pagination-number active" : "pagination-number"} aria-current={activePage === item ? "page" : undefined} onClick={() => goToPage(item)}>{String(item).padStart(2, "0")}</button>
+                : <span className="pagination-ellipsis" key={item}>···</span>)}
+              <button type="button" className="pagination-arrow" onClick={() => goToPage(activePage + 1)} disabled={activePage === totalPages} aria-label={t.next}><ChevronRight size={17} /></button>
+            </div>
+            <div className="pagination-progress" aria-hidden="true"><span style={{ width: ((activePage / totalPages) * 100) + "%" }} /></div>
+          </nav>}
         </section>
 
         <section className="story-section" id="story">
