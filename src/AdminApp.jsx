@@ -8,6 +8,128 @@ import {
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import "./admin.css";
 
+
+const ADMIN_TRANSLATIONS = {
+  "نظرة عامة": "Overview",
+  "المنتجات": "Products",
+  "التصنيفات": "Categories",
+  "الطلبات": "Orders",
+  "إعدادات المتجر": "Store settings",
+  "مساحة العمل": "WORKSPACE",
+  "مدير المتجر": "Store administrator",
+  "تسجيل الخروج": "Sign out",
+  "عرض المتجر": "View storefront",
+  "تحديث البيانات": "Refresh data",
+  "مساحة إدارة RAYAN STUDIO": "RAYAN STUDIO ADMIN",
+  "كل تفاصيل متجرك، في مكان واحد.": "Your store, all in one place.",
+  "تابع المنتجات والمخزون والطلبات وحدّث متجرك بسهولة.": "Manage products, inventory and orders with ease.",
+  "إضافة منتج جديد": "Add new product",
+  "المنتجات المنشورة": "Published products",
+  "من أصل": "of",
+  "منتج": "products",
+  "الطلبات الجديدة": "New orders",
+  "بانتظار المراجعة": "Awaiting review",
+  "المبيعات المدفوعة": "Paid sales",
+  "من الطلبات المدفوعة": "From paid orders",
+  "وحدات المخزون": "Inventory units",
+  "متغير منخفض المخزون": "low-stock variants",
+  "أحدث الطلبات": "Latest orders",
+  "كل الطلبات": "All orders",
+  "لا توجد طلبات بعد.": "No orders yet.",
+  "تنبيهات المخزون": "Stock alerts",
+  "قطعة": "units",
+  "لا توجد تنبيهات مخزون حالياً.": "No stock alerts right now.",
+  "إدارة المنتجات": "Product management",
+  "تحكّم بالأسعار والصور والألوان والمقاسات والمخزون.": "Manage prices, images, colors, sizes and stock.",
+  "منتج جديد": "New product",
+  "ابحث عن منتج…": "Search products…",
+  "المنتج": "Product",
+  "التصنيف": "Category",
+  "السعر": "Price",
+  "المخزون": "Stock",
+  "الحالة": "Status",
+  "الإجراءات": "Actions",
+  "وحدة": "units",
+  "منشور": "Published",
+  "مخفي": "Hidden",
+  "تعديل": "Edit",
+  "إخفاء": "Hide",
+  "نشر": "Publish",
+  "حذف": "Delete",
+  "لا توجد منتجات مطابقة.": "No matching products.",
+  "نظّم مجموعات المتجر بالعربية والإنجليزية.": "Organize your store collections in Arabic and English.",
+  "إضافة تصنيف": "Add category",
+  "طلبات العملاء": "Customer orders",
+  "راجع التفاصيل وحدّث حالة كل طلب.": "Review details and update each order.",
+  "طلب": "orders",
+  "الكل": "All",
+  "حالة الطلب": "Order status",
+  "حالة الدفع": "Payment status",
+  "طريقة الدفع": "Payment method",
+  "ملاحظة العميل:": "Customer note:",
+  "لا توجد طلبات في هذا التصنيف.": "No orders in this category.",
+  "تحكّم بقواعد الشحن والعملة.": "Manage shipping rules and currency.",
+  "رسوم الشحن": "Shipping fee",
+  "تُطبّق على الطلبات التي لا تصل إلى حد الشحن المجاني.": "Applied to orders below the free-shipping threshold.",
+  "حد الشحن المجاني": "Free shipping threshold",
+  "قيمة الطلب التي يصبح عندها الشحن مجانياً.": "Order value at which shipping becomes free.",
+  "العملة": "Currency",
+  "حفظ الإعدادات": "Save settings",
+  "مرحباً بعودتك.": "Welcome back.",
+  "سجّل الدخول للوصول إلى إدارة المتجر.": "Sign in to access your store dashboard.",
+  "البريد الإلكتروني": "Email address",
+  "كلمة المرور": "Password",
+  "جارٍ الدخول…": "Signing in…",
+  "تسجيل الدخول": "Sign in",
+  "العودة إلى المتجر": "Back to storefront",
+  "لا توجد صلاحية مدير.": "Admin access required.",
+  "الحساب مسجّل، لكنه غير مضاف إلى قائمة مديري المتجر. أضف حسابك إلى جدول admin_roles ثم سجّل الدخول مجدداً.": "This account is signed in but is not assigned an admin role. Add it to admin_roles, then sign in again.",
+  "جارٍ التحقق من صلاحيات الدخول…": "Verifying access…",
+  "لوحة الإدارة": "Admin dashboard",
+  "يجب إعداد متغيرات Supabase في إعدادات GitHub Actions أولاً.": "Supabase environment variables must be configured in GitHub Actions first.",
+  "كل": "All",
+  "المعلومات الأساسية": "Basic information",
+  "اسم المنتج بالإنجليزية": "Product name (English)",
+  "اسم المنتج بالعربية": "Product name (Arabic)",
+  "رابط المنتج (Slug)": "Product URL (slug)",
+  "اختر التصنيف": "Choose a category",
+  "السعر قبل التخفيض": "Compare-at price",
+  "شارة المنتج": "Product badge",
+  "الوصف بالإنجليزية": "Description (English)",
+  "الوصف بالعربية": "Description (Arabic)",
+  "نشر المنتج في المتجر": "Publish product in storefront",
+  "صور المنتج": "Product images",
+  "ارفع صوراً من هاتفك. أول صورة ستكون الصورة الرئيسية.": "Upload images from your device. The first image will be the main image.",
+  "رفع صور": "Upload images",
+  "الصورة الرئيسية": "Main image",
+  "صورة ": "Image ",
+  "اجعلها رئيسية": "Set as main image",
+  "إزالة الصورة": "Remove image",
+  "لم تتم إضافة صور بعد": "No images added yet",
+  "الألوان والمقاسات والمخزون": "Colors, sizes & inventory",
+  "كل لون ومقاس له كمية ورمز SKU مستقل.": "Each color and size has its own stock quantity and SKU.",
+  "إضافة متغير": "Add variant",
+  "متغير #": "Variant #",
+  "اللون (EN)": "Color (EN)",
+  "اللون (AR)": "Color (AR)",
+  "رمز اللون": "Color code",
+  "المقاس": "Size",
+  "الكمية": "Quantity",
+  "اختياري": "Optional",
+  "هذا المتغير متاح للبيع": "This variant is available for sale",
+  "أضف لوناً ومقاساً واحداً على الأقل قبل حفظ المنتج.": "Add at least one color and size before saving.",
+  "إلغاء": "Cancel",
+  "حفظ المنتج": "Save product",
+  "تعديل المنتج": "Edit product",
+  "حفظ التصنيف": "Save category",
+  "تعديل التصنيف": "Edit category",
+  "تصنيف نشط": "Active category",
+  "الاسم بالإنجليزية": "Name (English)",
+  "الاسم بالعربية": "Name (Arabic)",
+  "الرابط": "URL slug",
+  "الترتيب": "Sort order"
+};
+
 const sections = [
   { id: "overview", label: "نظرة عامة", icon: LayoutDashboard },
   { id: "products", label: "المنتجات", icon: Package },
@@ -29,6 +151,10 @@ const money = (value) => "$" + Number(value || 0).toFixed(2);
 const makeSlug = (value) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export default function AdminApp() {
+  const [language, setLanguage] = useState(() => localStorage.getItem("rayan-admin-language") || "ar");
+  const isArabic = language === "ar";
+  const tx = (value) => isArabic ? value : (ADMIN_TRANSLATIONS[value] || value);
+  const switchLanguage = () => setLanguage((current) => { const next = current === "ar" ? "en" : "ar"; localStorage.setItem("rayan-admin-language", next); return next; });
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
@@ -319,54 +445,54 @@ export default function AdminApp() {
   const lowStock = products.reduce((sum, product) => sum + (product.product_variants || []).filter((variant) => variant.is_active && variant.stock_quantity > 0 && variant.stock_quantity <= 3).length, 0);
   const totalUnits = products.reduce((sum, product) => sum + (product.product_variants || []).reduce((n, variant) => n + Number(variant.stock_quantity || 0), 0), 0);
 
-  if (!isSupabaseConfigured) return <div className="admin-auth-shell"><div className="admin-auth-card"><b>RAYAN STUDIO</b><h1>لوحة الإدارة</h1><p>يجب إعداد متغيرات Supabase في إعدادات GitHub Actions أولاً.</p></div></div>;
-  if (authLoading) return <div className="admin-auth-shell"><div className="admin-loading">جارٍ التحقق من صلاحيات الدخول…</div></div>;
-  if (!session) return <div className="admin-auth-shell"><form className="admin-auth-card" onSubmit={signIn}><span className="admin-kicker">RAYAN STUDIO / PRIVATE ACCESS</span><h1>مرحباً بعودتك.</h1><p>سجّل الدخول للوصول إلى إدارة المتجر.</p><label>البريد الإلكتروني<input name="email" type="email" required autoComplete="username" /></label><label>كلمة المرور<input name="password" type="password" required autoComplete="current-password" /></label>{error && <div className="admin-error">{error}</div>}<button className="admin-primary" disabled={saving}>{saving ? "جارٍ الدخول…" : "تسجيل الدخول"}</button><a href="/rayan-studio/">العودة إلى المتجر</a></form></div>;
-  if (!authorized) return <div className="admin-auth-shell"><div className="admin-auth-card"><span className="admin-kicker">RAYAN STUDIO / ACCESS CONTROL</span><h1>لا توجد صلاحية مدير.</h1><p>الحساب مسجّل، لكنه غير مضاف إلى قائمة مديري المتجر. أضف حسابك إلى جدول admin_roles ثم سجّل الدخول مجدداً.</p>{error && <div className="admin-error">{error}</div>}<button className="admin-primary" onClick={signOut}>تسجيل الخروج</button></div></div>;
+  if (!isSupabaseConfigured) return <div className="admin-auth-shell"><div className="admin-auth-card"><b>RAYAN STUDIO</b><h1>{tx("لوحة الإدارة")}</h1><p>{tx("يجب إعداد متغيرات Supabase في إعدادات GitHub Actions أولاً.")}</p></div></div>;
+  if (authLoading) return <div className="admin-auth-shell"><div className="admin-loading">{tx("جارٍ التحقق من صلاحيات الدخول…")}</div></div>;
+  if (!session) return <div className="admin-auth-shell"><form className="admin-auth-card" onSubmit={signIn}><span className="admin-kicker">RAYAN STUDIO / PRIVATE ACCESS</span><h1>{tx("مرحباً بعودتك.")}</h1><p>{tx("سجّل الدخول للوصول إلى إدارة المتجر.")}</p><label>{tx("البريد الإلكتروني")}<input name="email" type="email" required autoComplete="username" /></label><label>{tx("كلمة المرور")}<input name="password" type="password" required autoComplete="current-password" /></label>{error && <div className="admin-error">{error}</div>}<button className="admin-primary" disabled={saving}>{saving ? "جارٍ الدخول…" : "تسجيل الدخول"}</button><a href="/rayan-studio/">{tx("العودة إلى المتجر")}</a></form></div>;
+  if (!authorized) return <div className="admin-auth-shell"><div className="admin-auth-card"><span className="admin-kicker">RAYAN STUDIO / ACCESS CONTROL</span><h1>{tx("لا توجد صلاحية مدير.")}</h1><p>{tx("الحساب مسجّل، لكنه غير مضاف إلى قائمة مديري المتجر. أضف حسابك إلى جدول admin_roles ثم سجّل الدخول مجدداً.")}</p>{error && <div className="admin-error">{error}</div>}<button className="admin-primary" onClick={signOut}>{tx("تسجيل الخروج")}</button></div></div>;
 
-  return <div className="admin-shell" dir="rtl">
+  return <div className="admin-shell" dir={isArabic ? "rtl" : "ltr"} lang={language}>
     <aside className="admin-sidebar">
       <a href="/rayan-studio/" className="admin-brand">RAYAN<span>STUDIO</span><i>.</i></a>
-      <div className="admin-side-label">مساحة العمل</div>
-      <nav>{sections.map((item) => { const Icon = item.icon; return <button key={item.id} className={section === item.id ? "active" : ""} onClick={() => { setSection(item.id); setError(""); }}><Icon size={18}/><span>{item.label}</span>{item.id === "orders" && pendingOrders > 0 && <b>{pendingOrders}</b>}</button>; })}</nav>
-      <div className="admin-sidebar-bottom"><div className="admin-user-dot">{(session.user.email || "A").slice(0,1).toUpperCase()}</div><div className="admin-user-copy"><strong>مدير المتجر</strong><span>{session.user.email}</span></div><button title="تسجيل الخروج" onClick={signOut}><LogOut size={17}/></button></div>
+      <div className="admin-side-label">{tx("مساحة العمل")}</div>
+      <nav>{sections.map((item) => { const Icon = item.icon; return <button key={item.id} className={section === item.id ? "active" : ""} onClick={() => { setSection(item.id); setError(""); }}><Icon size={18}/><span>{tx(item.label)}</span>{item.id === "orders" && pendingOrders > 0 && <b>{pendingOrders}</b>}</button>; })}</nav>
+      <div className="admin-sidebar-bottom"><div className="admin-user-dot">{(session.user.email || "A").slice(0,1).toUpperCase()}</div><div className="admin-user-copy"><strong>{tx("مدير المتجر")}</strong><span>{session.user.email}</span></div><button title="تسجيل الخروج" onClick={signOut}><LogOut size={17}/></button></div>
     </aside>
     <main className="admin-main">
-      <header className="admin-topbar"><div><span className="admin-kicker">RAYAN STUDIO / ADMIN</span><h1>{sections.find((item) => item.id === section)?.label}</h1></div><div className="admin-top-actions"><a href="/rayan-studio/" target="_blank" rel="noreferrer"><Eye size={16}/> عرض المتجر</a><button onClick={loadData} disabled={loading}><Activity size={16}/> تحديث البيانات</button></div></header>
+      <header className="admin-topbar"><div><span className="admin-kicker">RAYAN STUDIO / ADMIN</span><h1>{tx(sections.find((item) => item.id === section)?.label || "")}</h1></div><div className="admin-top-actions"><button type="button" onClick={switchLanguage} className="admin-language-toggle">{isArabic ? "English" : "العربية"}</button><a href="/rayan-studio/" target="_blank" rel="noreferrer"><Eye size={16}/>{tx("عرض المتجر")}</a><button onClick={loadData} disabled={loading}><Activity size={16}/>{tx("تحديث البيانات")}</button></div></header>
       {error && <div className="admin-alert"><CircleAlert size={17}/>{error}<button onClick={() => setError("")}><X size={15}/></button></div>}
       {notice && <div className="admin-toast"><Check size={16}/>{notice}</div>}
       {loading && <div className="admin-loading-line"/>}
 
       {section === "overview" && <section className="admin-section">
-        <div className="admin-welcome"><div><span className="admin-kicker">مساحة إدارة RAYAN STUDIO</span><h2>كل تفاصيل متجرك، في مكان واحد.</h2><p>تابع المنتجات والمخزون والطلبات وحدّث متجرك بسهولة.</p></div><button className="admin-primary" onClick={openNewProduct}><Plus size={17}/> إضافة منتج جديد</button></div>
+        <div className="admin-welcome"><div><span className="admin-kicker">{tx("مساحة إدارة RAYAN STUDIO")}</span><h2>{tx("كل تفاصيل متجرك، في مكان واحد.")}</h2><p>{tx("تابع المنتجات والمخزون والطلبات وحدّث متجرك بسهولة.")}</p></div><button className="admin-primary" onClick={openNewProduct}><Plus size={17}/>{tx("إضافة منتج جديد")}</button></div>
         <div className="admin-stats-grid">
-          <article><span><Package/> المنتجات المنشورة</span><strong>{products.filter((p) => p.is_active).length}</strong><small>من أصل {products.length} منتج</small></article>
-          <article><span><ClipboardList/> الطلبات الجديدة</span><strong>{pendingOrders}</strong><small>بانتظار المراجعة</small></article>
-          <article><span><DollarSign/> المبيعات المدفوعة</span><strong>{money(revenue)}</strong><small>من الطلبات المدفوعة</small></article>
-          <article><span><Boxes/> وحدات المخزون</span><strong>{totalUnits}</strong><small>{lowStock} متغير منخفض المخزون</small></article>
+          <article><span><Package/>{tx("المنتجات المنشورة")}</span><strong>{products.filter((p) => p.is_active).length}</strong><small>من أصل {products.length} منتج</small></article>
+          <article><span><ClipboardList/>{tx("الطلبات الجديدة")}</span><strong>{pendingOrders}</strong><small>{tx("بانتظار المراجعة")}</small></article>
+          <article><span><DollarSign/>{tx("المبيعات المدفوعة")}</span><strong>{money(revenue)}</strong><small>{tx("من الطلبات المدفوعة")}</small></article>
+          <article><span><Boxes/>{tx("وحدات المخزون")}</span><strong>{totalUnits}</strong><small>{lowStock} متغير منخفض المخزون</small></article>
         </div>
-        <div className="admin-overview-grid"><div className="admin-panel"><div className="admin-panel-head"><div><span className="admin-kicker">LATEST ACTIVITY</span><h3>أحدث الطلبات</h3></div><button onClick={() => setSection("orders")}>كل الطلبات <ArrowUp size={15}/></button></div>{orders.slice(0,5).length ? orders.slice(0,5).map((order) => <div className="admin-mini-order" key={order.id}><div><strong>{order.order_number}</strong><span>{order.customer_name}</span></div><b>{money(order.total)}</b><em className={"status-pill " + order.status}>{order.status}</em></div>) : <div className="admin-empty">لا توجد طلبات بعد.</div>}</div>
-          <div className="admin-panel"><div className="admin-panel-head"><div><span className="admin-kicker">STOCK WATCH</span><h3>تنبيهات المخزون</h3></div><Boxes size={20}/></div>{products.flatMap((p) => (p.product_variants || []).filter((v) => v.is_active && v.stock_quantity <= 3).map((v) => ({...v, productName:p.name_ar}))).slice(0,7).map((v) => <div className="admin-stock-row" key={v.id}><div><strong>{v.productName}</strong><span>{v.color_name_ar} · {v.size_label}</span></div><b className={v.stock_quantity === 0 ? "stock-zero" : ""}>{v.stock_quantity} قطعة</b></div>)}{lowStock === 0 && <div className="admin-empty">لا توجد تنبيهات مخزون حالياً.</div>}</div></div>
+        <div className="admin-overview-grid"><div className="admin-panel"><div className="admin-panel-head"><div><span className="admin-kicker">LATEST ACTIVITY</span><h3>{tx("أحدث الطلبات")}</h3></div><button onClick={() => setSection("orders")}>{tx("كل الطلبات")}<ArrowUp size={15}/></button></div>{orders.slice(0,5).length ? orders.slice(0,5).map((order) => <div className="admin-mini-order" key={order.id}><div><strong>{order.order_number}</strong><span>{order.customer_name}</span></div><b>{money(order.total)}</b><em className={"status-pill " + order.status}>{order.status}</em></div>) : <div className="admin-empty">{tx("لا توجد طلبات بعد.")}</div>}</div>
+          <div className="admin-panel"><div className="admin-panel-head"><div><span className="admin-kicker">STOCK WATCH</span><h3>{tx("تنبيهات المخزون")}</h3></div><Boxes size={20}/></div>{products.flatMap((p) => (p.product_variants || []).filter((v) => v.is_active && v.stock_quantity <= 3).map((v) => ({...v, productName:p.name_ar}))).slice(0,7).map((v) => <div className="admin-stock-row" key={v.id}><div><strong>{v.productName}</strong><span>{v.color_name_ar} · {v.size_label}</span></div><b className={v.stock_quantity === 0 ? "stock-zero" : ""}>{v.stock_quantity} قطعة</b></div>)}{lowStock === 0 && <div className="admin-empty">{tx("لا توجد تنبيهات مخزون حالياً.")}</div>}</div></div>
       </section>}
 
-      {section === "products" && <section className="admin-section"><div className="admin-section-heading"><div><span className="admin-kicker">CATALOG MANAGEMENT</span><h2>إدارة المنتجات</h2><p>تحكّم بالأسعار والصور والألوان والمقاسات والمخزون.</p></div><button className="admin-primary" onClick={openNewProduct}><Plus size={17}/> منتج جديد</button></div><div className="admin-toolbar"><label><Search size={17}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ابحث عن منتج…"/></label><span>{filteredProducts.length} منتج</span></div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>المنتج</th><th>التصنيف</th><th>السعر</th><th>المخزون</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>{filteredProducts.map((product) => { const units=(product.product_variants||[]).reduce((n,v)=>n+Number(v.stock_quantity||0),0); return <tr key={product.id}><td><div className="admin-product-cell"><img src={product.product_images?.find((i)=>i.is_primary)?.image_url || product.product_images?.[0]?.image_url || ""} alt=""/><div><strong>{product.name_ar}</strong><span>{product.name_en}</span></div></div></td><td>{product.categories?.name_ar || "—"}</td><td><strong>{money(product.price)}</strong>{product.compare_at_price && <del>{money(product.compare_at_price)}</del>}</td><td><strong>{units}</strong><small>وحدة</small></td><td><span className={"admin-publish " + (product.is_active ? "published" : "hidden")}>{product.is_active ? "منشور" : "مخفي"}</span></td><td><div className="admin-row-actions"><button title="تعديل" onClick={()=>openEditProduct(product)}><Pencil size={16}/></button><button title={product.is_active?"إخفاء":"نشر"} onClick={()=>toggleProduct(product)}>{product.is_active?<EyeOff size={16}/>:<Eye size={16}/>}</button><button title="حذف" className="danger" onClick={()=>deleteProduct(product)}><Trash2 size={16}/></button></div></td></tr>; })}</tbody></table>{filteredProducts.length===0&&<div className="admin-empty">لا توجد منتجات مطابقة.</div>}</div></section>}
+      {section === "products" && <section className="admin-section"><div className="admin-section-heading"><div><span className="admin-kicker">CATALOG MANAGEMENT</span><h2>{tx("إدارة المنتجات")}</h2><p>{tx("تحكّم بالأسعار والصور والألوان والمقاسات والمخزون.")}</p></div><button className="admin-primary" onClick={openNewProduct}><Plus size={17}/>{tx("منتج جديد")}</button></div><div className="admin-toolbar"><label><Search size={17}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ابحث عن منتج…"/></label><span>{filteredProducts.length} منتج</span></div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{tx("المنتج")}</th><th>{tx("التصنيف")}</th><th>{tx("السعر")}</th><th>{tx("المخزون")}</th><th>{tx("الحالة")}</th><th>{tx("الإجراءات")}</th></tr></thead><tbody>{filteredProducts.map((product) => { const units=(product.product_variants||[]).reduce((n,v)=>n+Number(v.stock_quantity||0),0); return <tr key={product.id}><td><div className="admin-product-cell"><img src={product.product_images?.find((i)=>i.is_primary)?.image_url || product.product_images?.[0]?.image_url || ""} alt=""/><div><strong>{product.name_ar}</strong><span>{product.name_en}</span></div></div></td><td>{product.categories?.name_ar || "—"}</td><td><strong>{money(product.price)}</strong>{product.compare_at_price && <del>{money(product.compare_at_price)}</del>}</td><td><strong>{units}</strong><small>{tx("وحدة")}</small></td><td><span className={"admin-publish " + (product.is_active ? "published" : "hidden")}>{product.is_active ? "منشور" : "مخفي"}</span></td><td><div className="admin-row-actions"><button title="تعديل" onClick={()=>openEditProduct(product)}><Pencil size={16}/></button><button title={product.is_active?"إخفاء":"نشر"} onClick={()=>toggleProduct(product)}>{product.is_active?<EyeOff size={16}/>:<Eye size={16}/>}</button><button title="حذف" className="danger" onClick={()=>deleteProduct(product)}><Trash2 size={16}/></button></div></td></tr>; })}</tbody></table>{filteredProducts.length===0&&<div className="admin-empty">{tx("لا توجد منتجات مطابقة.")}</div>}</div></section>}
 
-      {section === "categories" && <section className="admin-section"><div className="admin-section-heading"><div><span className="admin-kicker">COLLECTIONS</span><h2>التصنيفات</h2><p>نظّم مجموعات المتجر بالعربية والإنجليزية.</p></div><button className="admin-primary" onClick={()=>openCategory()}><Plus size={17}/> إضافة تصنيف</button></div><div className="admin-category-grid">{categories.map((category) => <article key={category.id}><div className="admin-category-icon"><Tags/></div><div><h3>{category.name_ar}</h3><p>{category.name_en} · /{category.slug}</p></div><span>{products.filter((p)=>p.category_id===category.id).length} منتج</span><div className="admin-row-actions"><button onClick={()=>openCategory(category)}><Pencil size={16}/></button><button className="danger" onClick={()=>deleteCategory(category)}><Trash2 size={16}/></button></div></article>)}</div></section>}
+      {section === "categories" && <section className="admin-section"><div className="admin-section-heading"><div><span className="admin-kicker">COLLECTIONS</span><h2>{tx("التصنيفات")}</h2><p>{tx("نظّم مجموعات المتجر بالعربية والإنجليزية.")}</p></div><button className="admin-primary" onClick={()=>openCategory()}><Plus size={17}/>{tx("إضافة تصنيف")}</button></div><div className="admin-category-grid">{categories.map((category) => <article key={category.id}><div className="admin-category-icon"><Tags/></div><div><h3>{category.name_ar}</h3><p>{category.name_en} · /{category.slug}</p></div><span>{products.filter((p)=>p.category_id===category.id).length} منتج</span><div className="admin-row-actions"><button onClick={()=>openCategory(category)}><Pencil size={16}/></button><button className="danger" onClick={()=>deleteCategory(category)}><Trash2 size={16}/></button></div></article>)}</div></section>}
 
-      {section === "orders" && <section className="admin-section"><div className="admin-section-heading"><div><span className="admin-kicker">ORDER MANAGEMENT</span><h2>طلبات العملاء</h2><p>راجع التفاصيل وحدّث حالة كل طلب.</p></div><span className="admin-count-badge">{orders.length} طلب</span></div><div className="admin-order-filters"><button className={orderFilter==="all"?"active":""} onClick={()=>setOrderFilter("all")}>الكل</button>{["pending","confirmed","processing","shipped","delivered","cancelled"].map((s)=><button key={s} className={orderFilter===s?"active":""} onClick={()=>setOrderFilter(s)}>{s}</button>)}</div><div className="admin-orders-list">{filteredOrders.map((order)=> <article className="admin-order-card" key={order.id}><div className="admin-order-head"><div><span className="admin-kicker">{new Date(order.created_at).toLocaleString("ar-LB")}</span><h3>{order.order_number}</h3><p>{order.customer_name} · {order.customer_phone}</p></div><strong>{money(order.total)}</strong></div><div className="admin-order-address">{order.shipping_address}{order.shipping_city ? "، "+order.shipping_city : ""} · {order.shipping_country}</div><div className="admin-order-items">{(order.order_items||[]).map((item)=><span key={item.id}>{item.product_name_ar} · {item.variant_label} × {item.quantity}</span>)}</div><div className="admin-order-controls"><label>حالة الطلب<select value={order.status} onChange={(e)=>updateOrder(order.id,"status",e.target.value)}>{["pending","confirmed","processing","shipped","delivered","cancelled"].map((s)=><option key={s} value={s}>{s}</option>)}</select></label><label>حالة الدفع<select value={order.payment_status} onChange={(e)=>updateOrder(order.id,"payment_status",e.target.value)}>{["pending","paid","failed","refunded"].map((s)=><option key={s} value={s}>{s}</option>)}</select></label><label>طريقة الدفع<input value={order.payment_method || ""} readOnly/></label></div>{order.customer_notes && <p className="admin-order-note">ملاحظة العميل: {order.customer_notes}</p>}</article>)}{filteredOrders.length===0&&<div className="admin-empty">لا توجد طلبات في هذا التصنيف.</div>}</div></section>}
+      {section === "orders" && <section className="admin-section"><div className="admin-section-heading"><div><span className="admin-kicker">ORDER MANAGEMENT</span><h2>{tx("طلبات العملاء")}</h2><p>{tx("راجع التفاصيل وحدّث حالة كل طلب.")}</p></div><span className="admin-count-badge">{orders.length} طلب</span></div><div className="admin-order-filters"><button className={orderFilter==="all"?"active":""} onClick={()=>setOrderFilter("all")}>{tx("الكل")}</button>{["pending","confirmed","processing","shipped","delivered","cancelled"].map((s)=><button key={s} className={orderFilter===s?"active":""} onClick={()=>setOrderFilter(s)}>{s}</button>)}</div><div className="admin-orders-list">{filteredOrders.map((order)=> <article className="admin-order-card" key={order.id}><div className="admin-order-head"><div><span className="admin-kicker">{new Date(order.created_at).toLocaleString("ar-LB")}</span><h3>{order.order_number}</h3><p>{order.customer_name} · {order.customer_phone}</p></div><strong>{money(order.total)}</strong></div><div className="admin-order-address">{order.shipping_address}{order.shipping_city ? "، "+order.shipping_city : ""} · {order.shipping_country}</div><div className="admin-order-items">{(order.order_items||[]).map((item)=><span key={item.id}>{item.product_name_ar} · {item.variant_label} × {item.quantity}</span>)}</div><div className="admin-order-controls"><label>{tx("حالة الطلب")}<select value={order.status} onChange={(e)=>updateOrder(order.id,"status",e.target.value)}>{["pending","confirmed","processing","shipped","delivered","cancelled"].map((s)=><option key={s} value={s}>{s}</option>)}</select></label><label>{tx("حالة الدفع")}<select value={order.payment_status} onChange={(e)=>updateOrder(order.id,"payment_status",e.target.value)}>{["pending","paid","failed","refunded"].map((s)=><option key={s} value={s}>{s}</option>)}</select></label><label>{tx("طريقة الدفع")}<input value={order.payment_method || ""} readOnly/></label></div>{order.customer_notes && <p className="admin-order-note">ملاحظة العميل: {order.customer_notes}</p>}</article>)}{filteredOrders.length===0&&<div className="admin-empty">{tx("لا توجد طلبات في هذا التصنيف.")}</div>}</div></section>}
 
-      {section === "settings" && <section className="admin-section"><div className="admin-section-heading"><div><span className="admin-kicker">STORE CONFIGURATION</span><h2>إعدادات المتجر</h2><p>تحكّم بقواعد الشحن والعملة.</p></div></div><form className="admin-settings-card" onSubmit={saveSettings}><label>رسوم الشحن<input type="number" min="0" step="0.01" value={settingsDraft.shipping_fee} onChange={(e)=>setSettingsDraft({...settingsDraft,shipping_fee:e.target.value})}/><small>تُطبّق على الطلبات التي لا تصل إلى حد الشحن المجاني.</small></label><label>حد الشحن المجاني<input type="number" min="0" step="0.01" value={settingsDraft.free_shipping_threshold} onChange={(e)=>setSettingsDraft({...settingsDraft,free_shipping_threshold:e.target.value})}/><small>قيمة الطلب التي يصبح عندها الشحن مجانياً.</small></label><label>العملة<select value={settingsDraft.currency} onChange={(e)=>setSettingsDraft({...settingsDraft,currency:e.target.value})}><option value="USD">USD — دولار أمريكي</option><option value="LBP">LBP — ليرة لبنانية</option></select></label><button className="admin-primary" disabled={saving}><Save size={17}/> حفظ الإعدادات</button></form></section>}
+      {section === "settings" && <section className="admin-section"><div className="admin-section-heading"><div><span className="admin-kicker">STORE CONFIGURATION</span><h2>{tx("إعدادات المتجر")}</h2><p>{tx("تحكّم بقواعد الشحن والعملة.")}</p></div></div><form className="admin-settings-card" onSubmit={saveSettings}><label>{tx("رسوم الشحن")}<input type="number" min="0" step="0.01" value={settingsDraft.shipping_fee} onChange={(e)=>setSettingsDraft({...settingsDraft,shipping_fee:e.target.value})}/><small>{tx("تُطبّق على الطلبات التي لا تصل إلى حد الشحن المجاني.")}</small></label><label>{tx("حد الشحن المجاني")}<input type="number" min="0" step="0.01" value={settingsDraft.free_shipping_threshold} onChange={(e)=>setSettingsDraft({...settingsDraft,free_shipping_threshold:e.target.value})}/><small>{tx("قيمة الطلب التي يصبح عندها الشحن مجانياً.")}</small></label><label>{tx("العملة")}<select value={settingsDraft.currency} onChange={(e)=>setSettingsDraft({...settingsDraft,currency:e.target.value})}><option value="USD">USD — دولار أمريكي</option><option value="LBP">LBP — ليرة لبنانية</option></select></label><button className="admin-primary" disabled={saving}><Save size={17}/>{tx("حفظ الإعدادات")}</button></form></section>}
     </main>
 
     {editorOpen && <div className="admin-modal-backdrop" onMouseDown={(e)=>{if(e.target===e.currentTarget)setEditorOpen(false);}}><form className="admin-product-editor" onSubmit={saveProduct}>
       <header><div><span className="admin-kicker">PRODUCT EDITOR</span><h2>{draft.id ? "تعديل المنتج" : "إضافة منتج جديد"}</h2></div><button type="button" onClick={()=>setEditorOpen(false)}><X/></button></header>
       <div className="admin-editor-scroll">
-        <section className="admin-form-section"><h3>المعلومات الأساسية</h3><div className="admin-form-grid"><label>اسم المنتج بالإنجليزية<input required value={draft.name_en} onChange={(e)=>{updateDraft("name_en",e.target.value);if(!draft.id&&!draft.slug)updateDraft("slug",makeSlug(e.target.value));}}/></label><label>اسم المنتج بالعربية<input required value={draft.name_ar} onChange={(e)=>updateDraft("name_ar",e.target.value)}/></label><label>رابط المنتج (Slug)<input value={draft.slug} onChange={(e)=>updateDraft("slug",makeSlug(e.target.value))}/></label><label>التصنيف<select required value={draft.category_id} onChange={(e)=>updateDraft("category_id",e.target.value)}><option value="">اختر التصنيف</option>{categories.map((c)=><option key={c.id} value={c.id}>{c.name_ar} · {c.name_en}</option>)}</select></label><label>السعر<input required type="number" min="0" step="0.01" value={draft.price} onChange={(e)=>updateDraft("price",e.target.value)}/></label><label>السعر قبل التخفيض<input type="number" min="0" step="0.01" value={draft.compare_at_price} onChange={(e)=>updateDraft("compare_at_price",e.target.value)}/></label><label>شارة المنتج<input placeholder="New / Bestseller / عرض خاص" value={draft.tag} onChange={(e)=>updateDraft("tag",e.target.value)}/></label></div><label>الوصف بالإنجليزية<textarea rows="3" value={draft.description_en} onChange={(e)=>updateDraft("description_en",e.target.value)}/></label><label>الوصف بالعربية<textarea rows="3" value={draft.description_ar} onChange={(e)=>updateDraft("description_ar",e.target.value)}/></label><label className="admin-switch"><input type="checkbox" checked={draft.is_active} onChange={(e)=>updateDraft("is_active",e.target.checked)}/><span>نشر المنتج في المتجر</span></label></section>
-        <section className="admin-form-section"><div className="admin-form-section-head"><div><h3>صور المنتج</h3><p>ارفع صوراً من هاتفك. أول صورة ستكون الصورة الرئيسية.</p></div><label className="admin-upload-button"><ImagePlus size={17}/> رفع صور<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={uploadImages}/></label></div><div className="admin-image-grid">{draft.images.map((image,index)=><div className={"admin-image-tile "+(index===0?"primary":"")} key={image.id || image.image_url}><img src={image.image_url} alt=""/><span>{index===0?"الصورة الرئيسية":"صورة "+(index+1)}</span><div><button type="button" title="اجعلها رئيسية" onClick={()=>updateDraft("images",draft.images.map((item,i)=>({...item,is_primary:i===index})).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)))}><Check size={14}/></button><button type="button" title="إزالة الصورة" onClick={()=>removeImage(index)}><X size={14}/></button></div></div>)}{draft.images.length===0&&<div className="admin-image-placeholder"><CloudUpload/><span>لم تتم إضافة صور بعد</span></div>}</div></section>
-        <section className="admin-form-section"><div className="admin-form-section-head"><div><h3>الألوان والمقاسات والمخزون</h3><p>كل لون ومقاس له كمية ورمز SKU مستقل.</p></div><button type="button" className="admin-outline-button" onClick={()=>updateDraft("variants",[...draft.variants,blankVariant()])}><Plus size={16}/> إضافة متغير</button></div><div className="admin-variants-list">{draft.variants.map((variant,index)=><div className="admin-variant-row" key={variant.id || "new-"+index}><div className="admin-variant-title"><span>متغير #{index+1}</span><button type="button" className="danger" onClick={()=>removeVariant(index)}><Trash2 size={15}/></button></div><div className="admin-variant-grid"><label>اللون (EN)<input required value={variant.color_name_en} onChange={(e)=>updateVariant(index,"color_name_en",e.target.value)}/></label><label>اللون (AR)<input required value={variant.color_name_ar} onChange={(e)=>updateVariant(index,"color_name_ar",e.target.value)}/></label><label>رمز اللون<input type="color" value={variant.color_hex || "#c9b99f"} onChange={(e)=>updateVariant(index,"color_hex",e.target.value)}/></label><label>المقاس<input required value={variant.size_label} onChange={(e)=>updateVariant(index,"size_label",e.target.value)} placeholder="One size / Small / 45 × 45 cm"/></label><label>الكمية<input type="number" min="0" step="1" value={variant.stock_quantity} onChange={(e)=>updateVariant(index,"stock_quantity",e.target.value)}/></label><label>SKU<input value={variant.sku || ""} onChange={(e)=>updateVariant(index,"sku",e.target.value)} placeholder="اختياري"/></label></div><label className="admin-switch"><input type="checkbox" checked={variant.is_active !== false} onChange={(e)=>updateVariant(index,"is_active",e.target.checked)}/><span>هذا المتغير متاح للبيع</span></label></div>)}{draft.variants.length===0&&<div className="admin-empty">أضف لوناً ومقاساً واحداً على الأقل قبل حفظ المنتج.</div>}</div></section>
-      </div><footer><button type="button" className="admin-outline-button" onClick={()=>setEditorOpen(false)}>إلغاء</button><button className="admin-primary" disabled={saving}><Save size={17}/>{saving?"جارٍ الحفظ…":"حفظ المنتج"}</button></footer>
+        <section className="admin-form-section"><h3>{tx("المعلومات الأساسية")}</h3><div className="admin-form-grid"><label>{tx("اسم المنتج بالإنجليزية")}<input required value={draft.name_en} onChange={(e)=>{updateDraft("name_en",e.target.value);if(!draft.id&&!draft.slug)updateDraft("slug",makeSlug(e.target.value));}}/></label><label>{tx("اسم المنتج بالعربية")}<input required value={draft.name_ar} onChange={(e)=>updateDraft("name_ar",e.target.value)}/></label><label>{tx("رابط المنتج (Slug)")}<input value={draft.slug} onChange={(e)=>updateDraft("slug",makeSlug(e.target.value))}/></label><label>{tx("التصنيف")}<select required value={draft.category_id} onChange={(e)=>updateDraft("category_id",e.target.value)}><option value="">{tx("اختر التصنيف")}</option>{categories.map((c)=><option key={c.id} value={c.id}>{c.name_ar} · {c.name_en}</option>)}</select></label><label>{tx("السعر")}<input required type="number" min="0" step="0.01" value={draft.price} onChange={(e)=>updateDraft("price",e.target.value)}/></label><label>{tx("السعر قبل التخفيض")}<input type="number" min="0" step="0.01" value={draft.compare_at_price} onChange={(e)=>updateDraft("compare_at_price",e.target.value)}/></label><label>{tx("شارة المنتج")}<input placeholder="New / Bestseller / عرض خاص" value={draft.tag} onChange={(e)=>updateDraft("tag",e.target.value)}/></label></div><label>{tx("الوصف بالإنجليزية")}<textarea rows="3" value={draft.description_en} onChange={(e)=>updateDraft("description_en",e.target.value)}/></label><label>{tx("الوصف بالعربية")}<textarea rows="3" value={draft.description_ar} onChange={(e)=>updateDraft("description_ar",e.target.value)}/></label><label className="admin-switch"><input type="checkbox" checked={draft.is_active} onChange={(e)=>updateDraft("is_active",e.target.checked)}/><span>{tx("نشر المنتج في المتجر")}</span></label></section>
+        <section className="admin-form-section"><div className="admin-form-section-head"><div><h3>{tx("صور المنتج")}</h3><p>{tx("ارفع صوراً من هاتفك. أول صورة ستكون الصورة الرئيسية.")}</p></div><label className="admin-upload-button"><ImagePlus size={17}/>{tx("رفع صور")}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={uploadImages}/></label></div><div className="admin-image-grid">{draft.images.map((image,index)=><div className={"admin-image-tile "+(index===0?"primary":"")} key={image.id || image.image_url}><img src={image.image_url} alt=""/><span>{index===0?"الصورة الرئيسية":"صورة "+(index+1)}</span><div><button type="button" title="اجعلها رئيسية" onClick={()=>updateDraft("images",draft.images.map((item,i)=>({...item,is_primary:i===index})).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)))}><Check size={14}/></button><button type="button" title="إزالة الصورة" onClick={()=>removeImage(index)}><X size={14}/></button></div></div>)}{draft.images.length===0&&<div className="admin-image-placeholder"><CloudUpload/><span>{tx("لم تتم إضافة صور بعد")}</span></div>}</div></section>
+        <section className="admin-form-section"><div className="admin-form-section-head"><div><h3>{tx("الألوان والمقاسات والمخزون")}</h3><p>{tx("كل لون ومقاس له كمية ورمز SKU مستقل.")}</p></div><button type="button" className="admin-outline-button" onClick={()=>updateDraft("variants",[...draft.variants,blankVariant()])}><Plus size={16}/>{tx("إضافة متغير")}</button></div><div className="admin-variants-list">{draft.variants.map((variant,index)=><div className="admin-variant-row" key={variant.id || "new-"+index}><div className="admin-variant-title"><span>متغير #{index+1}</span><button type="button" className="danger" onClick={()=>removeVariant(index)}><Trash2 size={15}/></button></div><div className="admin-variant-grid"><label>{tx("اللون (EN)")}<input required value={variant.color_name_en} onChange={(e)=>updateVariant(index,"color_name_en",e.target.value)}/></label><label>{tx("اللون (AR)")}<input required value={variant.color_name_ar} onChange={(e)=>updateVariant(index,"color_name_ar",e.target.value)}/></label><label>{tx("رمز اللون")}<input type="color" value={variant.color_hex || "#c9b99f"} onChange={(e)=>updateVariant(index,"color_hex",e.target.value)}/></label><label>{tx("المقاس")}<input required value={variant.size_label} onChange={(e)=>updateVariant(index,"size_label",e.target.value)} placeholder="One size / Small / 45 × 45 cm"/></label><label>{tx("الكمية")}<input type="number" min="0" step="1" value={variant.stock_quantity} onChange={(e)=>updateVariant(index,"stock_quantity",e.target.value)}/></label><label>SKU<input value={variant.sku || ""} onChange={(e)=>updateVariant(index,"sku",e.target.value)} placeholder="اختياري"/></label></div><label className="admin-switch"><input type="checkbox" checked={variant.is_active !== false} onChange={(e)=>updateVariant(index,"is_active",e.target.checked)}/><span>{tx("هذا المتغير متاح للبيع")}</span></label></div>)}{draft.variants.length===0&&<div className="admin-empty">{tx("أضف لوناً ومقاساً واحداً على الأقل قبل حفظ المنتج.")}</div>}</div></section>
+      </div><footer><button type="button" className="admin-outline-button" onClick={()=>setEditorOpen(false)}>{tx("إلغاء")}</button><button className="admin-primary" disabled={saving}><Save size={17}/>{saving?"جارٍ الحفظ…":"حفظ المنتج"}</button></footer>
     </form></div>}
 
-    {categoryEditorOpen && <div className="admin-modal-backdrop" onMouseDown={(e)=>{if(e.target===e.currentTarget)setCategoryEditorOpen(false);}}><form className="admin-category-editor" onSubmit={saveCategory}><header><h2>{categoryDraft.id?"تعديل التصنيف":"إضافة تصنيف"}</h2><button type="button" onClick={()=>setCategoryEditorOpen(false)}><X/></button></header><label>الاسم بالإنجليزية<input required value={categoryDraft.name_en} onChange={(e)=>setCategoryDraft({...categoryDraft,name_en:e.target.value})}/></label><label>الاسم بالعربية<input required value={categoryDraft.name_ar} onChange={(e)=>setCategoryDraft({...categoryDraft,name_ar:e.target.value})}/></label><label>الرابط<input value={categoryDraft.slug} onChange={(e)=>setCategoryDraft({...categoryDraft,slug:makeSlug(e.target.value)})}/></label><label>الترتيب<input type="number" value={categoryDraft.sort_order} onChange={(e)=>setCategoryDraft({...categoryDraft,sort_order:e.target.value})}/></label><label className="admin-switch"><input type="checkbox" checked={categoryDraft.is_active} onChange={(e)=>setCategoryDraft({...categoryDraft,is_active:e.target.checked})}/><span>تصنيف نشط</span></label><footer><button type="button" className="admin-outline-button" onClick={()=>setCategoryEditorOpen(false)}>إلغاء</button><button className="admin-primary" disabled={saving}>حفظ التصنيف</button></footer></form></div>}
+    {categoryEditorOpen && <div className="admin-modal-backdrop" onMouseDown={(e)=>{if(e.target===e.currentTarget)setCategoryEditorOpen(false);}}><form className="admin-category-editor" onSubmit={saveCategory}><header><h2>{categoryDraft.id?"تعديل التصنيف":"إضافة تصنيف"}</h2><button type="button" onClick={()=>setCategoryEditorOpen(false)}><X/></button></header><label>{tx("الاسم بالإنجليزية")}<input required value={categoryDraft.name_en} onChange={(e)=>setCategoryDraft({...categoryDraft,name_en:e.target.value})}/></label><label>{tx("الاسم بالعربية")}<input required value={categoryDraft.name_ar} onChange={(e)=>setCategoryDraft({...categoryDraft,name_ar:e.target.value})}/></label><label>{tx("الرابط")}<input value={categoryDraft.slug} onChange={(e)=>setCategoryDraft({...categoryDraft,slug:makeSlug(e.target.value)})}/></label><label>{tx("الترتيب")}<input type="number" value={categoryDraft.sort_order} onChange={(e)=>setCategoryDraft({...categoryDraft,sort_order:e.target.value})}/></label><label className="admin-switch"><input type="checkbox" checked={categoryDraft.is_active} onChange={(e)=>setCategoryDraft({...categoryDraft,is_active:e.target.checked})}/><span>{tx("تصنيف نشط")}</span></label><footer><button type="button" className="admin-outline-button" onClick={()=>setCategoryEditorOpen(false)}>{tx("إلغاء")}</button><button className="admin-primary" disabled={saving}>{tx("حفظ التصنيف")}</button></footer></form></div>}
   </div>;
 }
