@@ -97,3 +97,18 @@ export async function createGuestOrder(order) {
   if (error) throw error;
   return data;
 }
+
+
+export async function trackGuestOrder(orderNumber, phone) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error("The store is not connected to its database.");
+  }
+
+  const { data, error } = await supabase.rpc("track_guest_order", {
+    p_order_number: orderNumber,
+    p_phone: phone,
+  });
+
+  if (error) throw error;
+  return data;
+}
