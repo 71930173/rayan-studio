@@ -158,6 +158,11 @@ export default function App() {
   const rtl = lang === "ar";
 
   useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = rtl ? "rtl" : "ltr";
+  }, [lang, rtl]);
+
+  useEffect(() => {
     if (!selectedProduct && !cartOpen && !favoritesOpen) return undefined;
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -236,8 +241,8 @@ export default function App() {
     <div className={rtl ? "site rtl" : "site"} dir={rtl ? "rtl" : "ltr"}>
       <div className="announcement"><Sparkles size={13} /> <span>{t.announcement}</span></div>
       <header className="header">
-        <button className="icon-button mobile-menu" aria-label="Open menu" onClick={() => setMobileOpen(!mobileOpen)}><Menu /></button>
-        <nav className={mobileOpen ? "main-nav open" : "main-nav"}>
+        <button className="icon-button mobile-menu" aria-label={rtl ? "فتح القائمة" : "Open menu"} aria-expanded={mobileOpen} aria-controls="primary-navigation" onClick={() => setMobileOpen(!mobileOpen)}><Menu /></button>
+        <nav id="primary-navigation" className={mobileOpen ? "main-nav open" : "main-nav"}>
           {t.nav.map((item, i) => <a key={item} href={i === 1 ? "#shop" : i === 3 ? "#story" : "#top"} onClick={() => setMobileOpen(false)}>{item}</a>)}
         </nav>
         <a href="#top" className="wordmark" aria-label="Rayan Studio home">RAYAN<span>STUDIO</span><i>.</i></a>
