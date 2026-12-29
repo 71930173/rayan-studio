@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown,
-  Instagram, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X
+  Heart, Instagram, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X
 } from "lucide-react";
 
 const products = [
@@ -61,6 +61,7 @@ const copy = {
     searchResults: "Search results",
     noResults: "No pieces found. Try another search.",
     clearSearch: "Clear search and view all pieces",
+    favorites: "Favorites", saved: "Saved pieces", emptyFavorites: "Your saved pieces will appear here.", removeFavorite: "Remove", viewDetails: "View details",
     language: "العربية",
   },
   ar: {
@@ -100,6 +101,7 @@ const copy = {
     searchResults: "نتائج البحث",
     noResults: "لم نعثر على منتجات تطابق بحثك.",
     clearSearch: "مسح البحث وعرض كل المنتجات",
+    favorites: "المفضلة", saved: "منتجاتك المفضلة", emptyFavorites: "لم تحفظ أي منتجات بعد.", removeFavorite: "إزالة", viewDetails: "عرض التفاصيل",
     language: "English",
   },
 };
@@ -112,6 +114,11 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [favoritesOpen, setFavoritesOpen] = useState(false);
+  const [favorites, setFavorites] = useState(() => {
+    try { const stored = localStorage.getItem("rayan-studio-favorites"); return stored ? JSON.parse(stored) : []; }
+    catch { return []; }
+  });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -120,6 +127,10 @@ export default function App() {
   const [selectedQty, setSelectedQty] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    try { localStorage.setItem("rayan-studio-favorites", JSON.stringify(favorites)); } catch { /* Storage may be unavailable. */ }
+  }, [favorites]);
+
   const t = copy[lang];
   const rtl = lang === "ar";
 
@@ -155,6 +166,8 @@ export default function App() {
   }, [query]);
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
+  const favoriteProducts = products.filter((product) => favorites.includes(product.id));
+  const toggleFavorite = (productId) => setFavorites((current) => current.includes(productId) ? current.filter((id) => id !== productId) : [...current, productId]);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
   const stockFor = (product, color, size) => productOptions[product.id].stock[color + "|" + size] || 0;
@@ -197,6 +210,9 @@ export default function App() {
           <button className="mobile-search-toggle icon-button" aria-label={rtl ? "فتح البحث" : "Open search"} aria-expanded={mobileSearchOpen} onClick={() => setMobileSearchOpen((open) => !open)}><Search size={19} /></button>
           <label className={mobileSearchOpen ? "search-box mobile-search-expanded" : "search-box"}><Search size={17} /><input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }} placeholder={t.search} /></label>
           <button className="language-button" onClick={() => setLang(rtl ? "en" : "ar")}>{t.language}</button>
+          <button className="icon-button favorites-button" aria-label={t.favorites} onClick={() => setFavoritesOpen(true)}>
+            <Heart size={19} /><span className="bag-label">{t.favorites}</span>{favorites.length > 0 && <b className="bag-count">{favorites.length}</b>}
+          </button>
           <button className="icon-button bag-button" aria-label="Open shopping bag" onClick={() => setCartOpen(true)}>
             <ShoppingBag size={19} /><span className="bag-label">{t.bag}</span>{cartCount > 0 && <b className="bag-count">{cartCount}</b>}
           </button>
@@ -292,6 +308,7 @@ export default function App() {
               <span className="product-category">{rtl ? selectedProduct.arCategory : selectedProduct.category}</span>
               <h2>{rtl ? selectedProduct.ar : selectedProduct.name}</h2>
               <div className="detail-price"><strong>${selectedProduct.price.toFixed(2)}</strong>{selectedProduct.oldPrice && <del>${selectedProduct.oldPrice.toFixed(2)}</del>}</div>
+              <button type="button" className={favorites.includes(selectedProduct.id) ? "favorite-detail-button active" : "favorite-detail-button"} onClick={() => toggleFavorite(selectedProduct.id)}><Heart size={16} fill={favorites.includes(selectedProduct.id) ? "currentColor" : "none"} />{favorites.includes(selectedProduct.id) ? (rtl ? "أُضيف إلى المفضلة" : "Saved to favorites") : (rtl ? "أضف إلى المفضلة" : "Add to favorites")}</button>
               <p className="detail-description">{t.description}</p>
               <div className="variant-block"><div className="variant-heading"><span>{t.color}</span><strong>{rtl ? chosenColor?.ar : selectedColor}</strong></div>
                 <div className="color-options">{options.colors.map((color) => {
@@ -315,6 +332,13 @@ export default function App() {
           </section>
         </div>;
       })()}
+
+      {favoritesOpen && <div className="drawer-backdrop favorites-backdrop" onClick={() => setFavoritesOpen(false)}>
+        <aside className="cart-drawer favorites-drawer" onClick={(event) => event.stopPropagation()}>
+          <div className="drawer-header"><h2>{t.saved} <span>({favoriteProducts.length})</span></h2><button className="icon-button" onClick={() => setFavoritesOpen(false)} aria-label={rtl ? "إغلاق المفضلة" : "Close favorites"}><X /></button></div>
+          {favoriteProducts.length === 0 ? <div className="empty-cart"><Heart size={34} /><p>{t.emptyFavorites}</p><button className="primary-button" onClick={() => setFavoritesOpen(false)}>{t.continue}<ArrowLeft size={16} /></button></div> : <div className="cart-items favorites-items">{favoriteProducts.map((product) => <div className="cart-item favorite-item" key={product.id}><img src={product.image} alt={rtl ? product.ar : product.name} /><div className="cart-item-info"><h3>{rtl ? product.ar : product.name}</h3><strong>${product.price.toFixed(2)}</strong><button className="favorite-view-button" onClick={() => { setFavoritesOpen(false); openProduct(product); }}>{t.viewDetails}</button></div><button className="remove-item" onClick={() => toggleFavorite(product.id)} aria-label={t.removeFavorite}><X size={15} /></button></div>)}</div>}
+        </aside>
+      </div>}
 
       {notice && <div className="toast"><Check size={16} />{notice}</div>}
 
