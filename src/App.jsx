@@ -509,7 +509,7 @@ function StorefrontApp() {
         </section>
       </div>}
 
-      {notice && <div className="toast"><Check size={16} />{notice}</div>
+      {notice && <div className="toast"><Check size={16} />{notice}</div>}
 
       {cartOpen && <div className="drawer-backdrop" onClick={() => setCartOpen(false)}>
         <aside className="cart-drawer" onClick={(e) => e.stopPropagation()}>
