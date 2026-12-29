@@ -5,7 +5,8 @@ export async function fetchStorefront() {
     throw new Error("Supabase environment variables are not configured.");
   }
 
-  const { data, error } = await supabase
+  const [{ data, error }, { data: categoryRows, error: categoryError }] = await Promise.all([
+    supabase
     .from("products")
     .select(`
       id, slug, name_en, name_ar, price, compare_at_price, tag, sort_order,
@@ -17,9 +18,12 @@ export async function fetchStorefront() {
       )
     `)
     .eq("is_active", true)
-    .order("sort_order", { ascending: true });
+    .order("sort_order", { ascending: true }),
+    supabase.from("categories").select("id, slug, name_en, name_ar, sort_order").eq("is_active", true).order("sort_order", { ascending: true }),
+  ]);
 
   if (error) throw error;
+  if (categoryError) throw categoryError;
 
   const options = {};
   const products = (data || []).map((row) => {
@@ -62,6 +66,7 @@ export async function fetchStorefront() {
       ar: row.name_ar,
       category: row.categories?.name_en || "All",
       arCategory: row.categories?.name_ar || "",
+      categorySlug: row.categories?.slug || "",
       price: Number(row.price),
       oldPrice: row.compare_at_price == null ? null : Number(row.compare_at_price),
       tag: row.tag,
@@ -69,7 +74,14 @@ export async function fetchStorefront() {
     };
   });
 
-  return { products, options };
+  const categories = (categoryRows || []).map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    name_en: row.name_en,
+    name_ar: row.name_ar,
+  }));
+
+  return { products, options, categories };
 }
 
 export async function createGuestOrder(order) {
