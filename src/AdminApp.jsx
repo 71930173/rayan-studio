@@ -199,17 +199,14 @@ export default function AdminApp() {
       }
 
       const imageIds = draft.images.filter((image) => image.id).map((image) => image.id);
-      if (imageIds.length) {
-        const { data: existingImages, error: imageReadError } = await supabase.from("product_images").select("id").eq("product_id", productId);
-        if (imageReadError) throw imageReadError;
-        const removed = (existingImages || []).filter((image) => !imageIds.includes(image.id)).map((image) => image.id);
-        if (removed.length) {
-          const { error: deleteError } = await supabase.from("product_images").delete().in("id", removed);
-          if (deleteError) throw deleteError;
-        }
-      } else {
-        const { error: deleteError } = await supabase.from("product_images").delete().eq("product_id", productId);
+      const { data: existingImages, error: imageReadError } = await supabase.from("product_images").select("id,image_url").eq("product_id", productId);
+      if (imageReadError) throw imageReadError;
+      const removedImages = (existingImages || []).filter((image) => !imageIds.includes(image.id));
+      if (removedImages.length) {
+        const { error: deleteError } = await supabase.from("product_images").delete().in("id", removedImages.map((image) => image.id));
         if (deleteError) throw deleteError;
+        const paths = removedImages.map((image) => image.image_url.split("/product-images/")[1]?.split("?")[0]).filter(Boolean);
+        if (paths.length) await supabase.storage.from("product-images").remove(paths);
       }
       const imageRows = draft.images.map((image, index) => ({
         ...(image.id ? { id: image.id } : {}),
@@ -258,9 +255,13 @@ export default function AdminApp() {
 
   async function deleteProduct(product) {
     if (!window.confirm("حذف المنتج «" + product.name_ar + "»؟ لا يمكن التراجع عن هذا الإجراء.")) return;
+    const paths = (product.product_images || []).map((image) => image.image_url.split("/product-images/")[1]?.split("?")[0]).filter(Boolean);
     const { error: deleteError } = await supabase.from("products").delete().eq("id", product.id);
     if (deleteError) setError(deleteError.message);
-    else { await loadData(); flash("تم حذف المنتج."); }
+    else {
+      if (paths.length) await supabase.storage.from("product-images").remove(paths);
+      await loadData(); flash("تم حذف المنتج.");
+    }
   }
 
   function openCategory(category = null) {
@@ -289,9 +290,11 @@ export default function AdminApp() {
   }
 
   async function updateOrder(orderId, key, value) {
-    const { error: updateError } = await supabase.from("orders").update({ [key]: value, updated_at: new Date().toISOString() }).eq("id", orderId);
-    if (updateError) setError(updateError.message);
-    else { await loadData(); flash("تم تحديث الطلب."); }
+    const result = key === "status"
+      ? await supabase.rpc("admin_set_order_status", { p_order_id: orderId, p_status: value })
+      : await supabase.from("orders").update({ [key]: value, updated_at: new Date().toISOString() }).eq("id", orderId);
+    if (result.error) setError(result.error.message);
+    else { await loadData(); flash(key === "status" && value === "cancelled" ? "تم إلغاء الطلب وإرجاع الكمية إلى المخزون." : "تم تحديث الطلب."); }
   }
 
   async function saveSettings(event) {
