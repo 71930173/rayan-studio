@@ -497,3 +497,26 @@
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Landscape phone fix: keep the product details panel independently scrollable */
+@media(max-width:760px) and (orientation:landscape){
+  .product-modal{
+    min-height:0;
+    grid-template-rows:minmax(0,1fr);
+  }
+  .product-gallery,
+  .product-detail-copy{
+    min-height:0;
+  }
+  .product-detail-copy{
+    height:100%;
+    align-self:stretch;
+    justify-content:flex-start;
+    overflow-x:hidden;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-y:contain;
+    touch-action:pan-y;
+  }
+}
