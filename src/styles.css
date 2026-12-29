@@ -503,6 +503,10 @@
 @media(max-width:760px) and (orientation:landscape){
   .product-modal{
     min-height:0;
+    height:calc(100vh - 16px);
+    height:calc(100dvh - 16px);
+    max-height:calc(100vh - 16px);
+    max-height:calc(100dvh - 16px);
     grid-template-rows:minmax(0,1fr);
   }
   .product-gallery,
