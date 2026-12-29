@@ -18,6 +18,7 @@ export async function fetchStorefront() {
       )
     `)
     .eq("is_active", true)
+    .is("deleted_at", null)
     .order("sort_order", { ascending: true }),
     supabase.from("categories").select("id, slug, name_en, name_ar, sort_order").eq("is_active", true).order("sort_order", { ascending: true }),
   ]);
