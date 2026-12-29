@@ -27,3 +27,6 @@ The current catalogue is sample data stored in `src/App.jsx`. The shopping bag i
 
 ## Next development phase
 Connect Supabase for persistent products, image storage, secure admin authentication, stock management, discounts, and order management. Then deploy the storefront with Vercel.
+
+## Deployment
+GitHub Actions builds the Vite production bundle from `dist` and publishes it to GitHub Pages.
