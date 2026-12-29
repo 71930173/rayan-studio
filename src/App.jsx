@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { fetchStorefront } from "./lib/storeApi";
 import { isSupabaseConfigured } from "./lib/supabase";
+import AdminApp from "./AdminApp";
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown,
   ChevronLeft, ChevronRight, Heart, Instagram, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X
@@ -131,7 +132,7 @@ const getPageItems = (current, total) => {
   }, []);
 };
 
-export default function App() {
+function StorefrontApp() {
   const [catalogProducts, setCatalogProducts] = useState(products);
   const [catalogOptions, setCatalogOptions] = useState(productOptions);
   const [lang, setLang] = useState("en");
@@ -455,4 +456,9 @@ export default function App() {
       </div>}
     </div>
   );
+}
+
+export default function App() {
+  const adminPath = window.location.hash === "#admin" || window.location.pathname.endsWith("/admin");
+  return adminPath ? <AdminApp /> : <StorefrontApp />;
 }
