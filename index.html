@@ -11,12 +11,53 @@
         var params = new URLSearchParams(window.location.search);
         if (!params.has("debug")) return;
 
+        var diagnosticMessages = [];
+        function showDiagnostics() {
+          var panel = document.getElementById("rayan-diagnostic-panel");
+          if (!panel) return;
+          var root = document.getElementById("root");
+          var scripts = Array.prototype.map.call(document.scripts, function (script) {
+            return script.src || "[inline script]";
+          });
+          var resources = performance.getEntriesByType("resource")
+            .filter(function (entry) { return /\\.js($|\\?)|\\.css($|\\?)/i.test(entry.name); })
+            .map(function (entry) { return entry.name + " (" + Math.round(entry.duration) + "ms)"; });
+          panel.textContent =
+            "RAYAN STUDIO — LIVE DIAGNOSTICS\\n" +
+            "Page: " + location.href + "\\n" +
+            "Root element: " + (root ? "FOUND" : "MISSING") + "\\n" +
+            "Root content length: " + (root ? root.innerHTML.length : 0) + "\\n\\n" +
+            "SCRIPTS:\\n" + scripts.join("\\n") +
+            "\\n\\nJS/CSS RESOURCES:\\n" + (resources.length ? resources.join("\\n") : "No JS/CSS resources recorded") +
+            "\\n\\nERRORS / EVENTS:\\n" + (diagnosticMessages.length ? diagnosticMessages.join("\\n\\n") : "No browser errors captured yet.");
+        }
+        function logDiagnostic(message) {
+          diagnosticMessages.push(String(message));
+          showDiagnostics();
+        }
         window.addEventListener("error", function (event) {
-          console.error("[Rayan Studio page error]", event.message, event.filename, event.lineno, event.colno, event.error);
-        });
+          logDiagnostic("ERROR: " + (event.message || "Resource/script error") + "\\nFile: " + (event.filename || "unknown") + "\\nLine: " + (event.lineno || "?") + ":" + (event.colno || "?"));
+        }, true);
         window.addEventListener("unhandledrejection", function (event) {
-          console.error("[Rayan Studio promise error]", event.reason);
+          logDiagnostic("PROMISE REJECTION: " + String(event.reason && (event.reason.stack || event.reason.message) || event.reason));
         });
+        window.addEventListener("load", function () {
+          showDiagnostics();
+          setTimeout(showDiagnostics, 1500);
+          setTimeout(showDiagnostics, 4000);
+        });
+        var diagnosticPanel = document.createElement("pre");
+        diagnosticPanel.id = "rayan-diagnostic-panel";
+        diagnosticPanel.style.cssText = "position:fixed;z-index:2147483647;left:8px;right:8px;bottom:8px;max-height:48vh;overflow:auto;margin:0;padding:14px;background:#111;color:#9fffb0;border:2px solid #55c878;border-radius:10px;font:11px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 4px 24px #0008";
+        diagnosticPanel.textContent = "Starting diagnostics…";
+        document.addEventListener("DOMContentLoaded", function () {
+          document.body.appendChild(diagnosticPanel);
+          showDiagnostics();
+        });
+        setTimeout(function () {
+          if (!document.getElementById("rayan-diagnostic-panel") && document.body) document.body.appendChild(diagnosticPanel);
+          showDiagnostics();
+        }, 0);
 
         var diagnosticScript = document.createElement("script");
         diagnosticScript.src = "https://cdn.jsdelivr.net/npm/eruda";
