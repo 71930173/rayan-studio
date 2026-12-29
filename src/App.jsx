@@ -176,6 +176,24 @@ function StorefrontApp() {
           if (remoteProducts.length) {
             setCatalogProducts(remoteProducts);
             setCatalogOptions(remoteOptions);
+            // Repair carts saved before the live Supabase catalog finished loading.
+            setCart((current) => current.map((item) => {
+              const savedName = String(item.name || "").trim().toLowerCase();
+              const product = remoteProducts.find((candidate) =>
+                (item.slug && candidate.slug === item.slug) ||
+                (savedName && String(candidate.name || "").trim().toLowerCase() === savedName)
+              );
+              if (!product) return item;
+              const variantId = remoteOptions[product.id]?.variantIds?.[item.color + "|" + item.size];
+              if (!variantId) return item;
+              return {
+                ...item,
+                ...product,
+                id: product.id,
+                variantId,
+                variantKey: product.id + "-" + item.color + "-" + item.size,
+              };
+            }));
           }
           if (remoteCategories?.length) setCatalogCategories(remoteCategories);
         }
@@ -269,7 +287,7 @@ function StorefrontApp() {
     setCart((current) => {
       const found = current.find((item) => item.variantKey === variantKey);
       const variantId = catalogOptions[product.id]?.variantIds?.[color + "|" + size];
-      return found ? current.map((item) => item.variantKey === variantKey ? { ...item, qty: Math.min(available, item.qty + quantity) } : item) : [...current, { ...product, color, size, variantKey, variantId, qty: quantity }];
+      return found ? current.map((item) => item.variantKey === variantKey ? { ...item, ...product, color, size, variantKey, variantId: variantId || item.variantId, qty: Math.min(available, item.qty + quantity) } : item) : [...current, { ...product, color, size, variantKey, variantId, qty: quantity }];
     });
     setSelectedProduct(null); setNotice(rtl ? "تمت إضافة المنتج إلى السلة" : "Added to your bag");
     window.setTimeout(() => setNotice(""), 2200);
