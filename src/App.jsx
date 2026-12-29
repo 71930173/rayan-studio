@@ -38,6 +38,9 @@ const copy = {
     categories: ["All pieces", "Decor", "Kitchen", "Living"],
     featured: "THE GOOD THINGS",
     featuredTitle: "Little details. Big difference.",
+    outOfStockEyebrow: "CURRENTLY UNAVAILABLE",
+    outOfStockTitle: "Temporarily out of stock.",
+    outOfStockLabel: "OUT OF STOCK",
     viewAll: "View all pieces",
     add: "Add to bag", details: "View details", color: "Colour", size: "Size", unavailable: "Sold out", lowStock: "Only {count} left", description: "Thoughtfully selected to bring a little more beauty to everyday moments.", galleryLabel: "Product gallery", close: "Close product details",
     sale: "Sale",
@@ -79,6 +82,9 @@ const copy = {
     categories: ["كل المنتجات", "ديكور", "مطبخ", "منزل"],
     featured: "اختياراتنا المميزة",
     featuredTitle: "تفاصيل صغيرة. فرق كبير.",
+    outOfStockEyebrow: "غير متوفر حالياً",
+    outOfStockTitle: "منتجات نفد مخزونها مؤقتاً.",
+    outOfStockLabel: "نفد المخزون",
     viewAll: "عرض كل المنتجات",
     add: "أضف إلى السلة", details: "عرض التفاصيل", color: "اللون", size: "الحجم", unavailable: "نفد المخزون", lowStock: "بقي {count} فقط", description: "قطعة مختارة بعناية لتضيف لمسة من الجمال إلى تفاصيل يومك.", galleryLabel: "صور المنتج", close: "إغلاق تفاصيل المنتج",
     sale: "تخفيض",
@@ -212,6 +218,10 @@ export default function App() {
 
   const stockFor = (product, color, size) => productOptions[product.id].stock[color + "|" + size] || 0;
   const availableSizes = (product, color) => productOptions[product.id].sizes.filter((size) => stockFor(product, color, size) > 0);
+  const outOfStockProducts = products.filter((product) => {
+    const options = productOptions[product.id];
+    return options.colors.every((color) => options.sizes.every((size) => stockFor(product, color.name, size) === 0));
+  });
   const openProduct = (product) => {
     const options = productOptions[product.id];
     const firstColor = options.colors.find((color) => options.sizes.some((size) => stockFor(product, color.name, size) > 0));
@@ -325,6 +335,28 @@ export default function App() {
             <div className="pagination-progress" aria-hidden="true"><span style={{ width: ((activePage / totalPages) * 100) + "%" }} /></div>
           </nav>}
         </section>
+
+        {outOfStockProducts.length > 0 && <section className="products-section out-of-stock-section section-wrap" aria-labelledby="out-of-stock-title">
+          <div className="section-heading">
+            <div><div className="section-kicker">{t.outOfStockEyebrow}</div><h2 id="out-of-stock-title">{t.outOfStockTitle}</h2></div>
+          </div>
+          <div className="product-grid">
+            {outOfStockProducts.map((product) => (
+              <article className="product-card out-of-stock-card" key={"out-of-stock-" + product.id}>
+                <div className="product-image-wrap" onClick={() => openProduct(product)}>
+                  <img src={product.image} alt={rtl ? product.ar : product.name} loading="lazy" />
+                  <span className="stock-status-tag">{t.outOfStockLabel}</span>
+                  <button className="quick-add" onClick={(event) => { event.stopPropagation(); openProduct(product); }}><ArrowUpRight size={17} />{t.details}</button>
+                </div>
+                <div className="product-info" onClick={() => openProduct(product)} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProduct(product); } }}>
+                  <div><span className="product-category">{rtl ? product.arCategory : product.category}</span><span className="product-index">{t.outOfStockLabel}</span></div>
+                  <h3>{rtl ? product.ar : product.name}</h3>
+                  <div className="price-row"><strong>${product.price.toFixed(2)}</strong>{product.oldPrice && <del>${product.oldPrice.toFixed(2)}</del>}</div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>}
 
         <section className="story-section" id="story">
           <div className="story-image"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85" alt="Thoughtfully styled home interior" /></div>
