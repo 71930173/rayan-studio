@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: ["main"]
   push:
-    branches: ["product-experience"]
+    branches: ["product-experience", "premium-responsive-product-modal"]
 
 jobs:
   build:
