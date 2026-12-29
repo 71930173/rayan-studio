@@ -107,3 +107,36 @@
  .products-section{scroll-margin-top:12px}
  .rtl .header>.main-nav{align-items:stretch}
 }
+
+
+/* Rayan Studio — refined product card finish (CSS-only, low-risk) */
+.product-grid{column-gap:22px;row-gap:48px}
+.product-card{position:relative;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.product-card:hover{transform:translateY(-4px)}
+.product-image-wrap{height:auto;aspect-ratio:4/5;border-radius:3px;background:#eae8df;isolation:isolate}
+.product-image-wrap::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#17181222);opacity:0;transition:opacity .35s;pointer-events:none}
+.product-card:hover .product-image-wrap::after{opacity:1}
+.product-image-wrap>img{display:block}
+.product-tag{z-index:1;top:13px;left:13px;padding:8px 11px;border:1px solid #ffffff80;font-size:8px;letter-spacing:1px;text-transform:uppercase}
+.quick-add{z-index:2;height:49px;background:#303329f2;backdrop-filter:blur(10px);letter-spacing:.7px;text-transform:uppercase;font-size:9px}
+.product-info{padding:16px 2px 0}
+.product-info h3{font-size:18px;line-height:1.35;letter-spacing:-.2px;margin:9px 0 10px;transition:color .25s}
+.product-card:hover .product-info h3{color:#777a60}
+.product-category{letter-spacing:1.5px;font-size:8px}
+.price-row strong{font-size:12px}
+.price-row del{font-size:10px}
+.product-info:focus-visible,.product-image-wrap:focus-visible{outline:2px solid #777a60;outline-offset:4px}
+.rtl .product-tag{left:auto;right:13px}
+@media(max-width:700px){
+ .product-grid{column-gap:12px;row-gap:31px}
+ .product-image-wrap{height:auto;aspect-ratio:4/5}
+ .product-card:hover{transform:none}
+ .product-info{padding-top:11px}
+ .product-info h3{font-size:14px;line-height:1.4;min-height:39px}
+ .product-tag{top:9px;left:8px;padding:6px 8px;font-size:7px}
+ .rtl .product-tag{left:auto;right:8px}
+ .quick-add{height:39px;font-size:8px;letter-spacing:.45px}
+}
+@media(prefers-reduced-motion:reduce){
+ .product-card,.product-image-wrap>img,.product-image-wrap::after,.product-info h3,.quick-add{transition:none}
+}
