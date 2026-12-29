@@ -132,8 +132,8 @@ const getPageItems = (current, total) => {
 };
 
 export default function App() {
-  const [catalogProducts, setCatalogProducts] = useState(catalogProducts);
-  const [catalogOptions, setCatalogOptions] = useState(catalogOptions);
+  const [catalogProducts, setCatalogProducts] = useState(products);
+  const [catalogOptions, setCatalogOptions] = useState(productOptions);
   const [lang, setLang] = useState("en");
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
