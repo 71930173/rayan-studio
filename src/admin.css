@@ -23,7 +23,7 @@
 @media(max-width:420px){.admin-form-grid,.admin-variant-grid{grid-template-columns:1fr}.admin-stats-grid article strong{font-size:22px}.admin-mini-order{gap:7px}.status-pill{font-size:8px}.admin-category-grid article{gap:9px}.admin-category-grid article>span{font-size:9px}.admin-order-controls{grid-template-columns:1fr}.admin-order-controls label:last-child{grid-column:auto}.admin-order-head h3{font-size:17px}.admin-image-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Admin language direction and bilingual controls */
-.admin-top-actions .admin-language-toggle{font-weight:700;letter-spacing:.3px;min-width:76px;justify-content:center}
+.admin-top-actions .admin-language-toggle{font-size:12px;font-weight:700;letter-spacing:.3px;min-width:76px;min-height:38px;justify-content:center}
 .admin-shell[dir="ltr"] .admin-sidebar nav button{text-align:left}
 .admin-shell[dir="ltr"] .admin-sidebar nav button.active{box-shadow:inset 3px 0 #c8c4a8}
 .admin-shell[dir="ltr"] .admin-table{text-align:left}
