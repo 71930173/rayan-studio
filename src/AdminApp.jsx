@@ -318,18 +318,18 @@ export default function AdminApp() {
 
   if (!isSupabaseConfigured) return <div className="admin-auth-shell"><div className="admin-auth-card"><b>RAYAN STUDIO</b><h1>لوحة الإدارة</h1><p>يجب إعداد متغيرات Supabase في إعدادات GitHub Actions أولاً.</p></div></div>;
   if (authLoading) return <div className="admin-auth-shell"><div className="admin-loading">جارٍ التحقق من صلاحيات الدخول…</div></div>;
-  if (!session) return <div className="admin-auth-shell"><form className="admin-auth-card" onSubmit={signIn}><span className="admin-kicker">RAYAN STUDIO / PRIVATE ACCESS</span><h1>مرحباً بعودتك.</h1><p>سجّل الدخول للوصول إلى إدارة المتجر.</p><label>البريد الإلكتروني<input name="email" type="email" required autoComplete="username" /></label><label>كلمة المرور<input name="password" type="password" required autoComplete="current-password" /></label>{error && <div className="admin-error">{error}</div>}<button className="admin-primary" disabled={saving}>{saving ? "جارٍ الدخول…" : "تسجيل الدخول"}</button><a href="/">العودة إلى المتجر</a></form></div>;
+  if (!session) return <div className="admin-auth-shell"><form className="admin-auth-card" onSubmit={signIn}><span className="admin-kicker">RAYAN STUDIO / PRIVATE ACCESS</span><h1>مرحباً بعودتك.</h1><p>سجّل الدخول للوصول إلى إدارة المتجر.</p><label>البريد الإلكتروني<input name="email" type="email" required autoComplete="username" /></label><label>كلمة المرور<input name="password" type="password" required autoComplete="current-password" /></label>{error && <div className="admin-error">{error}</div>}<button className="admin-primary" disabled={saving}>{saving ? "جارٍ الدخول…" : "تسجيل الدخول"}</button><a href="/rayan-studio/">العودة إلى المتجر</a></form></div>;
   if (!authorized) return <div className="admin-auth-shell"><div className="admin-auth-card"><span className="admin-kicker">RAYAN STUDIO / ACCESS CONTROL</span><h1>لا توجد صلاحية مدير.</h1><p>الحساب مسجّل، لكنه غير مضاف إلى قائمة مديري المتجر. أضف حسابك إلى جدول admin_roles ثم سجّل الدخول مجدداً.</p>{error && <div className="admin-error">{error}</div>}<button className="admin-primary" onClick={signOut}>تسجيل الخروج</button></div></div>;
 
   return <div className="admin-shell" dir="rtl">
     <aside className="admin-sidebar">
-      <a href="/" className="admin-brand">RAYAN<span>STUDIO</span><i>.</i></a>
+      <a href="/rayan-studio/" className="admin-brand">RAYAN<span>STUDIO</span><i>.</i></a>
       <div className="admin-side-label">مساحة العمل</div>
       <nav>{sections.map((item) => { const Icon = item.icon; return <button key={item.id} className={section === item.id ? "active" : ""} onClick={() => { setSection(item.id); setError(""); }}><Icon size={18}/><span>{item.label}</span>{item.id === "orders" && pendingOrders > 0 && <b>{pendingOrders}</b>}</button>; })}</nav>
       <div className="admin-sidebar-bottom"><div className="admin-user-dot">{(session.user.email || "A").slice(0,1).toUpperCase()}</div><div className="admin-user-copy"><strong>مدير المتجر</strong><span>{session.user.email}</span></div><button title="تسجيل الخروج" onClick={signOut}><LogOut size={17}/></button></div>
     </aside>
     <main className="admin-main">
-      <header className="admin-topbar"><div><span className="admin-kicker">RAYAN STUDIO / ADMIN</span><h1>{sections.find((item) => item.id === section)?.label}</h1></div><div className="admin-top-actions"><a href="/" target="_blank" rel="noreferrer"><Eye size={16}/> عرض المتجر</a><button onClick={loadData} disabled={loading}><Activity size={16}/> تحديث البيانات</button></div></header>
+      <header className="admin-topbar"><div><span className="admin-kicker">RAYAN STUDIO / ADMIN</span><h1>{sections.find((item) => item.id === section)?.label}</h1></div><div className="admin-top-actions"><a href="/rayan-studio/" target="_blank" rel="noreferrer"><Eye size={16}/> عرض المتجر</a><button onClick={loadData} disabled={loading}><Activity size={16}/> تحديث البيانات</button></div></header>
       {error && <div className="admin-alert"><CircleAlert size={17}/>{error}<button onClick={() => setError("")}><X size={15}/></button></div>}
       {notice && <div className="admin-toast"><Check size={16}/>{notice}</div>}
       {loading && <div className="admin-loading-line"/>}
