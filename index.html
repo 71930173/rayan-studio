@@ -6,6 +6,36 @@
     <meta name="theme-color" content="#f8f6f1" />
     <meta name="description" content="Rayan Studio — thoughtful pieces for a beautiful everyday." />
     <title>RAYAN STUDIO — Everyday, Elevated</title>
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        if (!params.has("debug")) return;
+
+        window.addEventListener("error", function (event) {
+          console.error("[Rayan Studio page error]", event.message, event.filename, event.lineno, event.colno, event.error);
+        });
+        window.addEventListener("unhandledrejection", function (event) {
+          console.error("[Rayan Studio promise error]", event.reason);
+        });
+
+        var diagnosticScript = document.createElement("script");
+        diagnosticScript.src = "https://cdn.jsdelivr.net/npm/eruda";
+        diagnosticScript.onload = function () {
+          window.eruda.init({
+            tool: ["console", "network", "elements", "resources", "info"],
+            defaults: { displaySize: 45, transparency: 0.92 }
+          });
+          console.info("Rayan Studio diagnostics enabled. Check Console and Network.");
+        };
+        diagnosticScript.onerror = function () {
+          var notice = document.createElement("div");
+          notice.textContent = "تعذر تحميل أداة التشخيص. تحقق من اتصال الإنترنت ثم أعد فتح الصفحة.";
+          notice.style.cssText = "position:fixed;z-index:2147483647;bottom:12px;left:12px;right:12px;padding:16px;background:#252820;color:#fff;font:14px Arial;border-radius:10px;text-align:center";
+          document.body.appendChild(notice);
+        };
+        document.head.appendChild(diagnosticScript);
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
