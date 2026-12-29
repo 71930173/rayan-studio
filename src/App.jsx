@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createGuestOrder, fetchStorefront } from "./lib/storeApi";
 import { isSupabaseConfigured } from "./lib/supabase";
 import AdminApp from "./AdminApp";
+import OrderTracking from "./OrderTracking";
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown,
   ChevronLeft, ChevronRight, Heart, Instagram, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X
@@ -29,7 +30,7 @@ const productOptions = {
 const copy = {
   en: {
     announcement: "A LITTLE SOMETHING BEAUTIFUL — FREE DELIVERY ON ORDERS OVER $75",
-    nav: ["Home", "Shop", "Collections", "Our story"],
+    nav: ["Home", "Shop", "Collections", "Our story", "Track order"],
     search: "Search for something lovely...",
     heroEyebrow: "THE ART OF EVERYDAY LIVING",
     heroTitle: "Make room for\nbeautiful things.",
@@ -73,7 +74,7 @@ const copy = {
   },
   ar: {
     announcement: "تفاصيل جميلة لحياتك اليومية — توصيل مجاني للطلبات فوق ٧٥$",
-    nav: ["الرئيسية", "تسوّق", "المجموعات", "قصتنا"],
+    nav: ["الرئيسية", "تسوّق", "المجموعات", "قصتنا", "تتبّع الطلب"],
     search: "ابحث عن شيء جميل...",
     heroEyebrow: "فن الحياة اليومية",
     heroTitle: "مساحة لأشياء\nتستحق الجمال.",
@@ -335,7 +336,7 @@ function StorefrontApp() {
       <header className="header">
         <button className="icon-button mobile-menu" aria-label={rtl ? "فتح القائمة" : "Open menu"} aria-expanded={mobileOpen} aria-controls="primary-navigation" onClick={() => setMobileOpen(!mobileOpen)}><Menu /></button>
         <nav id="primary-navigation" className={mobileOpen ? "main-nav open" : "main-nav"}>
-          {t.nav.map((item, i) => <a key={item} href={i === 1 ? "#shop" : i === 3 ? "#story" : "#top"} onClick={() => setMobileOpen(false)}>{item}</a>)}
+          {t.nav.map((item, i) => <a key={item} href={i === 1 ? "#shop" : i === 3 ? "#story" : i === 4 ? "#track" : "#top"} onClick={() => setMobileOpen(false)}>{item}</a>)}
         </nav>
         <a href="#top" className="wordmark" aria-label="Rayan Studio home">RAYAN<span>STUDIO</span><i>.</i></a>
         <div className="header-actions">
@@ -444,6 +445,8 @@ function StorefrontApp() {
           <div className="story-image"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85" alt="Thoughtfully styled home interior" /></div>
           <div className="story-copy"><div className="section-kicker">{t.storyEyebrow}</div><h2>{t.storyTitle}</h2><p>{t.storyText}</p><a href="#top" className="text-link">{t.storyButton}<ArrowUpRight size={16} /></a><div className="story-number">R / S — 001</div></div>
         </section>
+
+        <OrderTracking lang={lang} />
 
         <section className="newsletter-section">
           <div className="newsletter-mark">R.</div>
