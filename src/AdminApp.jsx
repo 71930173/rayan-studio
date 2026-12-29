@@ -28,6 +28,17 @@ const ADMIN_TRANSLATIONS = {
   "تعذّرت استعادة المنتج.": "Could not restore the product.",
   "تعذّر حذف المنتج نهائياً. قد يكون مرتبطاً بطلب سابق.": "Could not permanently delete the product. It may be linked to an existing order.",
   "تأكيد العملية": "Confirm action",
+  "حذف التصنيف": "Delete category",
+  "حذف التصنيف «{name}»؟": "Delete category “{name}”?",
+  "لا يمكن حذف تصنيف مرتبط بمنتجات. انقل المنتجات أولاً.": "This category has products assigned. Move them before deleting.",
+  "تم حذف التصنيف.": "Category deleted.",
+  "تم حفظ المنتج وتحديث بياناته.": "Product saved and updated.",
+  "تم حفظ التصنيف.": "Category saved.",
+  "تم حفظ إعدادات المتجر.": "Store settings saved.",
+  "تم إخفاء المنتج.": "Product hidden.",
+  "تم نشر المنتج.": "Product published.",
+  "تم إلغاء الطلب وإرجاع الكمية إلى المخزون.": "Order cancelled and stock restored.",
+  "تم تحديث الطلب.": "Order updated.",
   "المنتج": "Product",
   "إعدادات المتجر": "Store settings",
   "مساحة العمل": "WORKSPACE",
@@ -295,7 +306,7 @@ export default function AdminApp() {
   useEffect(() => { if (authorized) loadData(); }, [authorized]);
 
   function flash(message) {
-    setNotice(message);
+    setNotice(tx(message));
     window.setTimeout(() => setNotice(""), 2600);
   }
 
@@ -484,9 +495,10 @@ export default function AdminApp() {
   }
 
   async function deleteCategory(category) {
-    if (!window.confirm("حذف التصنيف «" + category.name_ar + "»؟")) return;
+    const confirmMessage = isArabic ? "حذف التصنيف «" + category.name_ar + "»؟" : "Delete category “" + category.name_en + "”?";
+    if (!window.confirm(confirmMessage)) return;
     const { error: deleteError } = await supabase.from("categories").delete().eq("id", category.id);
-    if (deleteError) setError("لا يمكن حذف تصنيف مرتبط بمنتجات. انقل المنتجات أولاً.");
+    if (deleteError) setError(tx("لا يمكن حذف تصنيف مرتبط بمنتجات. انقل المنتجات أولاً."));
     else { await loadData(); flash("تم حذف التصنيف."); }
   }
 
