@@ -117,7 +117,11 @@ const copy = {
   },
 };
 
-const categoryKeys = ["All", "Decor", "Kitchen", "Living"];
+const fallbackCategories = [
+  { slug: "Decor", name_en: "Decor", name_ar: "ديكور" },
+  { slug: "Kitchen", name_en: "Kitchen", name_ar: "مطبخ" },
+  { slug: "Living", name_en: "Living", name_ar: "منزل" },
+];
 const PRODUCTS_PER_PAGE = 12;
 const getPageItems = (current, total) => {
   if (total <= 5) return Array.from({ length: total }, (_, index) => index + 1);
@@ -135,6 +139,7 @@ const getPageItems = (current, total) => {
 function StorefrontApp() {
   const [catalogProducts, setCatalogProducts] = useState(products);
   const [catalogOptions, setCatalogOptions] = useState(productOptions);
+  const [catalogCategories, setCatalogCategories] = useState(fallbackCategories);
   const [lang, setLang] = useState("en");
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
@@ -161,10 +166,13 @@ function StorefrontApp() {
     if (!isSupabaseConfigured) return undefined;
     let cancelled = false;
     fetchStorefront()
-      .then(({ products: remoteProducts, options: remoteOptions }) => {
-        if (!cancelled && remoteProducts.length) {
-          setCatalogProducts(remoteProducts);
-          setCatalogOptions(remoteOptions);
+      .then(({ products: remoteProducts, options: remoteOptions, categories: remoteCategories }) => {
+        if (!cancelled) {
+          if (remoteProducts.length) {
+            setCatalogProducts(remoteProducts);
+            setCatalogOptions(remoteOptions);
+          }
+          if (remoteCategories?.length) setCatalogCategories(remoteCategories);
         }
       })
       .catch((error) => console.error("Rayan Studio catalog could not be loaded:", error));
@@ -208,7 +216,7 @@ function StorefrontApp() {
   }, [selectedProduct, cartOpen, favoritesOpen]);
 
   const visibleProducts = useMemo(() => catalogProducts.filter((p) => {
-    const categoryMatch = category === "All" || p.category === category;
+    const categoryMatch = category === "All" || (p.categorySlug || p.category) === category;
     const searchMatch = !query || [p.name, p.ar, p.category, p.arCategory].join(" ").toLowerCase().includes(query.toLowerCase());
     return categoryMatch && searchMatch;
   }), [category, query]);
@@ -262,10 +270,7 @@ function StorefrontApp() {
   };
   const changeQty = (variantKey, amount) => setCart((current) => current.map((item) => item.variantKey === variantKey ? { ...item, qty: Math.min(stockFor(item, item.color, item.size), item.qty + amount) } : item).filter((item) => item.qty > 0));
 
-  const categoryLabel = (key) => {
-    const index = categoryKeys.indexOf(key);
-    return t.categories[index];
-  };
+  const categoryLabel = (item) => rtl ? item.name_ar : item.name_en;
 
   return (
     <div className={rtl ? "site rtl" : "site"} dir={rtl ? "rtl" : "ltr"}>
@@ -310,7 +315,7 @@ function StorefrontApp() {
           <div className="section-kicker">{t.shopBy}</div>
           <h2>{t.categoriesTitle}</h2>
           <div className="category-pills">
-            {categoryKeys.map((key) => <button key={key} className={category === key ? "category-pill active" : "category-pill"} onClick={() => { setCategory(key); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }}>{categoryLabel(key)} <ArrowUpRight size={14} /></button>)}
+            {[{ slug: "All", name_en: t.categories[0], name_ar: t.categories[0] }, ...catalogCategories].map((item) => <button key={item.slug} className={category === item.slug ? "category-pill active" : "category-pill"} onClick={() => { setCategory(item.slug); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }}>{item.slug === "All" ? t.categories[0] : categoryLabel(item)} <ArrowUpRight size={14} /></button>)}
           </div>
         </section>
 
