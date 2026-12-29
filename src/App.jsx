@@ -160,7 +160,7 @@ export default function App() {
     if (!isSupabaseConfigured) return undefined;
     let cancelled = false;
     fetchStorefront()
-      .then(({ catalogProducts: remoteProducts, options: remoteOptions }) => {
+      .then(({ products: remoteProducts, options: remoteOptions }) => {
         if (!cancelled && remoteProducts.length) {
           setCatalogProducts(remoteProducts);
           setCatalogOptions(remoteOptions);
@@ -235,13 +235,13 @@ export default function App() {
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
   const stockFor = (product, color, size) => catalogOptions[product.id]?.stock?.[color + "|" + size] ?? productOptions[product.id]?.stock?.[color + "|" + size] ?? 0;
-  const availableSizes = (product, color) => catalogOptions[product.id].sizes.filter((size) => stockFor(product, color, size) > 0);
+  const availableSizes = (product, color) => (catalogOptions[product.id] || productOptions[product.id]).sizes.filter((size) => stockFor(product, color, size) > 0);
   const outOfStockProducts = catalogProducts.filter((product) => {
     const options = catalogOptions[product.id] || productOptions[product.id];
     return options.colors.every((color) => options.sizes.every((size) => stockFor(product, color.name, size) === 0));
   });
   const openProduct = (product) => {
-    const options = catalogOptions[product.id];
+    const options = catalogOptions[product.id] || productOptions[product.id];
     const firstColor = options.colors.find((color) => options.sizes.some((size) => stockFor(product, color.name, size) > 0));
     const firstSize = firstColor ? availableSizes(product, firstColor.name)[0] : options.sizes[0];
     setSelectedProduct(product); setSelectedColor(firstColor?.name || options.colors[0].name);
