@@ -85,30 +85,68 @@ export async function fetchStorefront() {
   return { products, options, categories };
 }
 
+const GUEST_ACCESS_STORAGE_KEY = "rayan-studio-guest-order-access-v1";
+
+export function getGuestOrderAccessToken() {
+  let token = window.localStorage.getItem(GUEST_ACCESS_STORAGE_KEY);
+  if (/^[a-f0-9]{64}$/.test(token || "")) return token;
+
+  if (!window.crypto?.getRandomValues) {
+    throw new Error("Secure browser storage is unavailable. Please use an updated browser.");
+  }
+
+  const bytes = new Uint8Array(32);
+  window.crypto.getRandomValues(bytes);
+  token = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  window.localStorage.setItem(GUEST_ACCESS_STORAGE_KEY, token);
+  return token;
+}
+
 export async function createGuestOrder(order) {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error("The store is not connected to its database.");
   }
 
-  const { data, error } = await supabase.rpc("create_guest_order", {
+  const accessToken = getGuestOrderAccessToken();
+  const { data, error } = await supabase.rpc("create_guest_order_with_access", {
     p_order: order,
+    p_access_token: accessToken,
   });
 
   if (error) throw error;
+  window.dispatchEvent(new Event("rayan-order-created"));
   return data;
 }
 
+export async function listGuestOrders() {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error("The store is not connected to its database.");
+  }
+
+  const accessToken = window.localStorage.getItem(GUEST_ACCESS_STORAGE_KEY);
+  if (!/^[a-f0-9]{64}$/.test(accessToken || "")) return [];
+
+  const { data, error } = await supabase.rpc("list_guest_orders", {
+    p_access_token: accessToken,
+  });
+
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
 
 export async function trackGuestOrder(orderNumber, phone) {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error("The store is not connected to its database.");
   }
 
-  const { data, error } = await supabase.rpc("track_guest_order", {
+  const accessToken = getGuestOrderAccessToken();
+  const { data, error } = await supabase.rpc("claim_guest_order", {
     p_order_number: orderNumber,
     p_phone: phone,
+    p_access_token: accessToken,
   });
 
   if (error) throw error;
+  window.dispatchEvent(new Event("rayan-order-created"));
   return data;
 }

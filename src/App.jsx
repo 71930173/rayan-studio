@@ -30,7 +30,7 @@ const productOptions = {
 const copy = {
   en: {
     announcement: "A LITTLE SOMETHING BEAUTIFUL — FREE DELIVERY ON ORDERS OVER $75",
-    nav: ["Home", "Shop", "Collections", "Our story", "Track order"],
+    nav: ["Home", "Shop", "Collections", "Our story", "My orders"],
     search: "Search for something lovely...",
     heroEyebrow: "THE ART OF EVERYDAY LIVING",
     heroTitle: "Make room for\nbeautiful things.",
@@ -74,7 +74,7 @@ const copy = {
   },
   ar: {
     announcement: "تفاصيل جميلة لحياتك اليومية — توصيل مجاني للطلبات فوق ٧٥$",
-    nav: ["الرئيسية", "تسوّق", "المجموعات", "قصتنا", "تتبّع الطلب"],
+    nav: ["الرئيسية", "تسوّق", "المجموعات", "قصتنا", "طلباتي"],
     search: "ابحث عن شيء جميل...",
     heroEyebrow: "فن الحياة اليومية",
     heroTitle: "مساحة لأشياء\nتستحق الجمال.",
