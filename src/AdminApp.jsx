@@ -207,26 +207,26 @@ export default function AdminApp() {
   const [orderFilter, setOrderFilter] = useState("all");
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) { setAuthLoading(false); return undefined; }
-
-    // Require fresh credentials whenever the private admin page is opened.
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
-      setAuthorized(false);
+    if (!isSupabaseConfigured || !supabase) {
       setAuthLoading(false);
-    });
+      return undefined;
+    }
 
-    let active = true;
-    supabase.auth.signOut({ scope: "local" }).then(({ error: signOutError }) => {
-      if (!active) return;
-      if (signOutError) setError(signOutError.message);
-      setSession(null);
-      setAuthorized(false);
+    // Restore the persisted Supabase session on refresh. A browser/device
+    // without a valid session will still receive null and see the login form.
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      setSession(nextSession);
+
+      if (event === "SIGNED_OUT" || !nextSession) {
+        setAuthorized(false);
+      }
+
+      // Do not clear authorization on TOKEN_REFRESHED: refreshing the
+      // access token must not log an already signed-in admin out.
       setAuthLoading(false);
     });
 
     return () => {
-      active = false;
       listener.subscription.unsubscribe();
     };
   }, []);
