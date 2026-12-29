@@ -208,17 +208,27 @@ export default function AdminApp() {
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) { setAuthLoading(false); return undefined; }
-    supabase.auth.getSession().then(({ data, error: sessionError }) => {
-      if (sessionError) setError(sessionError.message);
-      setSession(data?.session || null);
-      setAuthLoading(false);
-    });
+
+    // Require fresh credentials whenever the private admin page is opened.
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
       setAuthorized(false);
       setAuthLoading(false);
     });
-    return () => listener.subscription.unsubscribe();
+
+    let active = true;
+    supabase.auth.signOut({ scope: "local" }).then(({ error: signOutError }) => {
+      if (!active) return;
+      if (signOutError) setError(signOutError.message);
+      setSession(null);
+      setAuthorized(false);
+      setAuthLoading(false);
+    });
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
