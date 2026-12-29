@@ -36,3 +36,30 @@
 
 .admin-auth-language{position:fixed;top:20px;right:20px;z-index:5;border:1px solid #e2e0d6;background:#fff;color:#45483e;padding:10px 14px;font:inherit;font-size:12px;cursor:pointer;min-width:82px}
 .admin-auth-shell[dir="ltr"] .admin-auth-language{right:auto;left:20px}
+
+
+/* Landscape phones: keep the admin navigation vertically scrollable. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .admin-shell { min-height: 100dvh; align-items: flex-start; }
+  .admin-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-sidebar nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-sidebar-bottom { flex-shrink: 0; }
+  .admin-main { min-height: 100dvh; }
+}
