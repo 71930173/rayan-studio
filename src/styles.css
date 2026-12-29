@@ -598,3 +598,16 @@
     padding-top:7px;
   }
 }
+
+
+/* Out-of-stock collection — only rendered when every variant is unavailable */
+.out-of-stock-section{padding-top:72px;padding-bottom:88px;border-top:1px solid var(--line)}
+.stock-status-tag{position:absolute;top:14px;right:14px;z-index:2;padding:8px 11px;background:#34372e;color:#fff;font-size:8px;letter-spacing:1px;line-height:1;text-transform:uppercase}
+.rtl .stock-status-tag{right:auto;left:14px;letter-spacing:0}
+.out-of-stock-card .product-image-wrap>img{filter:saturate(.78)}
+.out-of-stock-card .product-index{font-size:8px;letter-spacing:.65px;color:#8a594e}
+@media(max-width:700px){
+  .out-of-stock-section{padding-top:48px;padding-bottom:60px}
+  .stock-status-tag{top:10px;right:10px;padding:7px 9px;font-size:7px}
+  .rtl .stock-status-tag{right:auto;left:10px}
+}
