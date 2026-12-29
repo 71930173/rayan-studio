@@ -33,3 +33,6 @@
 .admin-shell[dir="ltr"] .admin-image-tile>div{right:7px;left:auto}
 .admin-shell[dir="ltr"] .admin-toast{left:auto;right:25px}
 .admin-auth-shell[dir="ltr"]{direction:ltr}
+
+.admin-auth-language{position:fixed;top:20px;right:20px;z-index:5;border:1px solid #e2e0d6;background:#fff;color:#45483e;padding:10px 14px;font:inherit;font-size:12px;cursor:pointer;min-width:82px}
+.admin-auth-shell[dir="ltr"] .admin-auth-language{right:auto;left:20px}
