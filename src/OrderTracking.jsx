@@ -114,7 +114,7 @@ export default function OrderTracking({ lang = "en" }) {
     const handleOrderCreated = () => refreshOrders();
     window.addEventListener("rayan-order-created", handleOrderCreated);
     return () => window.removeEventListener("rayan-order-created", handleOrderCreated);
-  }, []);
+  }, [lang]);
 
   const submit = async (event) => {
     event.preventDefault();
