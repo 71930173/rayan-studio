@@ -228,6 +228,7 @@ function StorefrontApp() {
         setSelectedProduct(null);
         setCartOpen(false);
         setCheckoutOpen(false);
+        setCheckoutItems(null);
         setFavoritesOpen(false);
         setMobileOpen(false);
         setMobileSearchOpen(false);
