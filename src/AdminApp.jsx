@@ -299,6 +299,15 @@ export default function AdminApp() {
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
 
+      // Supabase's default recovery email opens a verified recovery link.
+      // Turn that callback into the same in-app password form used by OTP.
+      if (event === "PASSWORD_RECOVERY") {
+        setRecoveryMode("forgot");
+        setAuthView("set-password");
+        setAuthMessage("");
+        setError("");
+      }
+
       if (event === "SIGNED_OUT" || !nextSession) {
         setAuthorized(false);
       }
