@@ -716,7 +716,7 @@
     width: auto;
     padding: 5px 0;
     border: 0;
-    font-size: clamp(8px, 1.05vw, 10px);
+    font-size: clamp(9px, 1.15vw, 11px);
     white-space: nowrap;
   }
   .header > .wordmark {
@@ -724,7 +724,7 @@
     justify-self: center;
     min-width: 0;
     margin: 0;
-    font-size: clamp(14px, 1.8vw, 17px);
+    font-size: clamp(15px, 1.9vw, 18px);
     letter-spacing: 2px;
     white-space: nowrap;
   }
@@ -761,12 +761,12 @@
 @media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) and (max-width: 760px) {
   .header { padding: 0 10px; gap: 6px; }
   .header > .main-nav { gap: clamp(5px, .9vw, 8px); }
-  .header > .main-nav a { font-size: 8px; }
-  .header > .wordmark { font-size: 13px; letter-spacing: 1.2px; }
+  .header > .main-nav a { font-size: 9px; }
+  .header > .wordmark { font-size: 14px; letter-spacing: 1.3px; }
   .header > .wordmark span { letter-spacing: .7px; }
   .header-actions { gap: 3px; }
-  .header-actions .search-box { width: 66px; }
+  .header-actions .search-box { width: 70px; }
   .header-actions .bag-label { display: none; }
   .header-actions .favorites-button .bag-label { display: none; }
-  .header-actions .icon-button svg { width: 17px; height: 17px; }
+  .header-actions .icon-button svg { width: 18px; height: 18px; }
 }
