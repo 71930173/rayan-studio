@@ -247,7 +247,7 @@ function StorefrontApp() {
     const categoryMatch = category === "All" || (p.categorySlug || p.category) === category;
     const searchMatch = !query || [p.name, p.ar, p.category, p.arCategory].join(" ").toLowerCase().includes(query.toLowerCase());
     return categoryMatch && searchMatch;
-  }), [category, query]);
+  }), [catalogProducts, category, query]);
   const totalPages = Math.ceil(visibleProducts.length / PRODUCTS_PER_PAGE);
   const activePage = Math.min(currentPage, Math.max(totalPages, 1));
   const paginatedProducts = useMemo(() => visibleProducts.slice((activePage - 1) * PRODUCTS_PER_PAGE, activePage * PRODUCTS_PER_PAGE), [visibleProducts, activePage]);
