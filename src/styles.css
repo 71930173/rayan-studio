@@ -681,80 +681,92 @@
 }
 
 
-/* Mobile navigation layout for phones rotated to landscape.
-   Keep the compact mobile header on short, touch-enabled landscape screens. */
+/* Landscape phones: keep the full navigation visible in one tidy horizontal row. */
 @media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) {
   .header {
-    height: auto;
+    height: 64px;
     min-height: 64px;
-    padding: 8px 16px;
-    display: flex;
-    flex-wrap: wrap;
+    padding: 0 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: 0;
+    gap: 12px;
+    flex-wrap: nowrap;
   }
-  .header > .mobile-menu { display: inline-flex; order: 1; flex: 0 0 auto; }
-  .header > .wordmark {
-    order: 2;
-    flex: 0 1 auto;
-    min-width: 0;
-    margin-inline: auto;
-    font-size: 16px;
-    letter-spacing: 2px;
-  }
-  .header > .wordmark span { letter-spacing: 1.2px; }
-  .header > .header-actions {
-    order: 3;
-    flex: 0 0 auto;
-    min-width: 0;
-    gap: 5px;
-  }
-  .header-actions .mobile-search-toggle { display: inline-flex; }
-  .header-actions .search-box { display: none; }
-  .header-actions .search-box.mobile-search-expanded {
+  .header > .mobile-menu { display: none; }
+  .header > .main-nav {
     display: flex;
-    position: absolute;
-    top: calc(100% + 7px);
-    left: 12px;
-    right: 12px;
+    position: static;
+    order: initial;
     width: auto;
-    height: 46px;
-    padding: 0 13px;
-    background: #fffdfa;
-    border: 1px solid #deddd4;
-    box-shadow: 0 10px 28px #00000012;
-    z-index: 12;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    flex: initial;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: clamp(8px, 1.25vw, 16px);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    white-space: nowrap;
   }
-  .header-actions .search-box.mobile-search-expanded input {
+  .header > .main-nav a {
+    width: auto;
+    padding: 5px 0;
+    border: 0;
+    font-size: clamp(8px, 1.05vw, 10px);
+    white-space: nowrap;
+  }
+  .header > .wordmark {
+    order: initial;
+    justify-self: center;
+    min-width: 0;
+    margin: 0;
+    font-size: clamp(14px, 1.8vw, 17px);
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+  .header > .wordmark span { letter-spacing: 1.1px; }
+  .header > .header-actions {
+    order: initial;
+    justify-self: end;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: clamp(5px, .8vw, 10px);
+  }
+  .header-actions .mobile-search-toggle { display: none; }
+  .header-actions .search-box {
+    display: flex;
+    position: static;
+    width: clamp(74px, 10vw, 120px);
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid #d9d7ce;
+    background: transparent;
+    box-shadow: none;
+  }
+  .header-actions .search-box input {
     display: block;
     min-width: 0;
-    font-size: 13px;
+    font-size: 9px;
   }
-  .header > .main-nav {
-    order: 4;
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    width: 100%;
-    margin: 0;
-    padding: 8px 22px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    background: var(--paper);
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 12px 22px #24251d0b;
-  }
-  .header > .main-nav.open { display: flex; }
-  .header > .main-nav a {
-    width: 100%;
-    padding: 11px 0;
-    font-size: 12px;
-    border-bottom: 1px solid var(--line);
-    white-space: normal;
-  }
-  .header > .main-nav a:last-child { border-bottom: 0; }
+  .header-actions .language-button { font-size: 9px; }
+  .header-actions .icon-button { padding: 5px; }
+  .header-actions .bag-label { font-size: 8px; }
+}
+@media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) and (max-width: 760px) {
+  .header { padding: 0 10px; gap: 6px; }
+  .header > .main-nav { gap: clamp(5px, .9vw, 8px); }
+  .header > .main-nav a { font-size: 8px; }
+  .header > .wordmark { font-size: 13px; letter-spacing: 1.2px; }
+  .header > .wordmark span { letter-spacing: .7px; }
+  .header-actions { gap: 3px; }
+  .header-actions .search-box { width: 66px; }
+  .header-actions .bag-label { display: none; }
+  .header-actions .favorites-button .bag-label { display: none; }
+  .header-actions .icon-button svg { width: 17px; height: 17px; }
 }
