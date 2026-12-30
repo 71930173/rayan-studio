@@ -134,6 +134,26 @@ export async function listGuestOrders() {
   return Array.isArray(data) ? data : [];
 }
 
+export async function cancelGuestOrder(orderNumber) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error("The store is not connected to its database.");
+  }
+
+  const accessToken = window.localStorage.getItem(GUEST_ACCESS_STORAGE_KEY);
+  if (!/^[a-f0-9]{64}$/.test(accessToken || "")) {
+    throw new Error("Order access is unavailable in this browser.");
+  }
+
+  const { data, error } = await supabase.rpc("cancel_guest_order", {
+    p_order_number: orderNumber,
+    p_access_token: accessToken,
+  });
+
+  if (error) throw error;
+  if (data?.success) window.dispatchEvent(new Event("rayan-order-created"));
+  return data;
+}
+
 export async function trackGuestOrder(orderNumber, phone) {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error("The store is not connected to its database.");
