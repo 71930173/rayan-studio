@@ -179,8 +179,8 @@ export default function OrderTracking({ lang = "en" }) {
       </div>
       <div className="tracking-card">
         <div className="orders-tabs" role="tablist" aria-label={t.title}>
-          <button type="button" role="tab" aria-selected={view === "mine"} className={view === "mine" ? "active" : ""} onClick={() => { setView("mine"); setTrackedOrder(null); setSelectedOrder(null); }}>{t.myOrders}</button>
-          <button type="button" role="tab" aria-selected={view === "track"} className={view === "track" ? "active" : ""} onClick={() => { setView("track"); setSelectedOrder(null); }}>{t.trackOrder}</button>
+          <button type="button" role="tab" aria-selected={view === "mine"} className={view === "mine" ? "active" : ""} onClick={() => { setView("mine"); setTrackedOrder(null); setSelectedOrder(null); setCancelMessage(""); }}>{t.myOrders}</button>
+          <button type="button" role="tab" aria-selected={view === "track"} className={view === "track" ? "active" : ""} onClick={() => { setView("track"); setSelectedOrder(null); setCancelMessage(""); }}>{t.trackOrder}</button>
         </div>
 
         {view === "mine" && (
@@ -205,7 +205,7 @@ export default function OrderTracking({ lang = "en" }) {
                   ) : (
                     <div className="my-orders-list">
                       {orders.map((order) => (
-                        <button type="button" className="my-order-card" key={order.order_number} onClick={() => setSelectedOrder(order)}>
+                        <button type="button" className="my-order-card" key={order.order_number} onClick={() => { setSelectedOrder(order); setCancelMessage(""); }}>
                           <span className="my-order-top"><strong>{order.order_number}</strong><span className={"order-status status-" + order.status}>{t.statuses[order.status] || order.status}</span></span>
                           <span className="my-order-meta">{formatDate(order.created_at, rtl)}</span>
                           <span className="my-order-bottom"><span>{(order.items || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)} {rtl ? "منتجات" : "items"}</span><strong>{money(order.total)}</strong></span>
