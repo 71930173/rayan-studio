@@ -63,3 +63,17 @@
   .admin-sidebar-bottom { flex-shrink: 0; }
   .admin-main { min-height: 100dvh; }
 }
+
+
+/* Administrator account and recovery */
+.admin-auth-link{border:0;background:none;color:#777b65;text-decoration:underline;font:inherit;font-size:11px;cursor:pointer;padding:5px;justify-self:center}
+.admin-auth-message{font-size:11px;color:#53634a;background:#eef2e9;padding:10px;line-height:1.7}
+.admin-account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.admin-account-card{background:#fff;border:1px solid var(--admin-line);padding:22px;display:grid;align-content:start;gap:14px;min-width:0}
+.admin-account-card h3{font-family:Georgia,serif;font-size:20px;font-weight:400;margin:0}
+.admin-account-card p{font-size:11px;color:var(--admin-muted);line-height:1.8;margin:0}
+.admin-account-card form{display:grid;gap:12px}
+.admin-account-card label{display:grid;gap:7px;font-size:11px;color:#737469;min-width:0}
+.admin-account-card input{width:100%;min-width:0;height:44px;border:1px solid var(--admin-line);padding:0 11px;font:inherit;font-size:12px;direction:ltr}
+.admin-account-note{padding:11px;background:#f5f4ee}
+@media(max-width:760px){.admin-account-grid{grid-template-columns:1fr}}
