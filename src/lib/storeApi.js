@@ -150,7 +150,6 @@ export async function cancelGuestOrder(orderNumber) {
   });
 
   if (error) throw error;
-  if (data?.success) window.dispatchEvent(new Event("rayan-order-created"));
   return data;
 }
 
