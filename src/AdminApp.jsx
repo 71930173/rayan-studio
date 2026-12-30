@@ -3,7 +3,7 @@ import {
   Activity, ArrowDown, ArrowUp, BadgePercent, Boxes, Check, ChevronDown,
   CircleAlert, ClipboardList, CloudUpload, DollarSign, Eye, EyeOff, ImagePlus,
   LayoutDashboard, LogOut, Package, PackageX, Pencil, Plus, Save, Search, Settings,
-  ShoppingBag, Tags, Trash2, X
+  ShoppingBag, Tags, Trash2, UserRound, X
 } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import "./admin.css";
@@ -193,6 +193,39 @@ Object.assign(ADMIN_TRANSLATIONS, {
   "تم نشر المنتج.": "Product published."
 });
 
+Object.assign(ADMIN_TRANSLATIONS, {
+  "ملف المدير": "Admin profile",
+  "إعدادات حساب المدير": "Administrator account settings",
+  "البريد الحالي": "Current email",
+  "البريد الإلكتروني الجديد": "New email address",
+  "كلمة المرور الحالية": "Current password",
+  "تأكيد البريد الإلكتروني": "Confirm email address",
+  "تغيير البريد الإلكتروني": "Change email address",
+  "رمز التحقق": "Verification code",
+  "أدخل الرمز المرسل إلى بريدك الإلكتروني.": "Enter the code sent to your email.",
+  "تغيير كلمة المرور": "Change password",
+  "إرسال رمز التحقق": "Send verification code",
+  "كلمة المرور الجديدة": "New password",
+  "تأكيد كلمة المرور الجديدة": "Confirm new password",
+  "حفظ كلمة المرور الجديدة": "Save new password",
+  "نسيت كلمة المرور؟": "Forgot password?",
+  "استعادة كلمة المرور": "Reset password",
+  "إرسال الرمز": "Send code",
+  "التحقق من الرمز": "Verify code",
+  "العودة لتسجيل الدخول": "Back to sign in",
+  "تم إرسال رمز التحقق إلى بريدك الإلكتروني.": "A verification code has been sent to your email.",
+  "تم تحديث كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.": "Password updated. Sign in with your new password.",
+  "تم إرسال طلب تغيير البريد. تحقق من رسالة التأكيد لإكمال العملية.": "Email change requested. Check your confirmation email to complete it.",
+  "تم تأكيد البريد الإلكتروني بنجاح.": "Email address confirmed successfully.",
+  "أدخل بريداً إلكترونياً صالحاً.": "Enter a valid email address.",
+  "كلمة المرور يجب أن تتكون من 12 حرفاً على الأقل.": "Password must be at least 12 characters.",
+  "كلمتا المرور غير متطابقتين.": "The passwords do not match.",
+  "البريد الجديد هو نفسه البريد الحالي.": "The new email is the same as the current email.",
+  "تحقق من بريدك الحالي لاستلام رمز استعادة كلمة المرور.": "Check your current inbox for the password recovery code.",
+  "لا نخزن كلمة المرور في قاعدة بيانات المتجر؛ تتم إدارتها بأمان عبر Supabase Auth.": "Your password is not stored in the store database; Supabase Auth manages it securely.",
+  "قد يطلب Supabase تأكيد البريد القديم والجديد قبل اعتماد التغيير.": "Supabase may require confirmation from both the old and new email addresses."
+});
+
 const sections = [
   { id: "overview", label: "نظرة عامة", icon: LayoutDashboard },
   { id: "products", label: "المنتجات", icon: Package },
@@ -201,6 +234,7 @@ const sections = [
   { id: "orders", label: "الطلبات", icon: ClipboardList },
   { id: "trash", label: "سلة المحذوفات", icon: Trash2 },
   { id: "settings", label: "إعدادات المتجر", icon: Settings },
+  { id: "account", label: "ملف المدير", icon: UserRound },
 ];
 
 const blankProduct = () => ({
@@ -240,6 +274,17 @@ export default function AdminApp() {
   const [categoryEditorOpen, setCategoryEditorOpen] = useState(false);
   const [settingsDraft, setSettingsDraft] = useState({ shipping_fee: 0, free_shipping_threshold: 75, currency: "USD" });
   const [orderFilter, setOrderFilter] = useState("all");
+  const [authView, setAuthView] = useState("login");
+  const [recoveryMode, setRecoveryMode] = useState("forgot");
+  const [recoveryEmail, setRecoveryEmail] = useState("");
+  const [recoveryCode, setRecoveryCode] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [authMessage, setAuthMessage] = useState("");
+  const [newAdminEmail, setNewAdminEmail] = useState("");
+  const [emailChangePassword, setEmailChangePassword] = useState("");
+  const [pendingAdminEmail, setPendingAdminEmail] = useState("");
+  const [emailChangeCode, setEmailChangeCode] = useState("");
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) {
@@ -318,13 +363,141 @@ export default function AdminApp() {
   }
 
   async function signIn(event) {
-    event.preventDefault(); setSaving(true); setError("");
+    event.preventDefault(); setSaving(true); setError(""); setAuthMessage("");
     const form = new FormData(event.currentTarget);
-    const { error: loginError } = await supabase.auth.signInWithPassword({
-      email: form.get("email"), password: form.get("password")
-    });
-    if (loginError) setError(loginError.message);
-    setSaving(false);
+    try {
+      const { error: loginError } = await supabase.auth.signInWithPassword({
+        email: form.get("email"), password: form.get("password")
+      });
+      if (loginError) throw loginError;
+    } catch (err) {
+      setError(err.message || "تعذّر تسجيل الدخول.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function authRedirectUrl() {
+    return window.location.origin + window.location.pathname;
+  }
+
+  async function sendRecoveryCode(email, mode = "forgot") {
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    if (!normalizedEmail) { setError(tx("أدخل بريداً إلكترونياً صالحاً.")); return; }
+    setSaving(true); setError(""); setAuthMessage("");
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+        redirectTo: authRedirectUrl()
+      });
+      if (resetError) throw resetError;
+      setRecoveryEmail(normalizedEmail);
+      setRecoveryMode(mode);
+      setRecoveryCode("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setAuthView("recovery-code");
+      setAuthMessage(tx("تم إرسال رمز التحقق إلى بريدك الإلكتروني."));
+    } catch (err) {
+      setError(err.message || "تعذّر إرسال رمز التحقق.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function verifyRecoveryCode(event) {
+    event.preventDefault(); setSaving(true); setError(""); setAuthMessage("");
+    try {
+      const { error: verifyError } = await supabase.auth.verifyOtp({
+        email: recoveryEmail,
+        token: recoveryCode.trim(),
+        type: "recovery"
+      });
+      if (verifyError) throw verifyError;
+      setAuthView("set-password");
+      setAuthMessage("");
+    } catch (err) {
+      setError(err.message || "رمز التحقق غير صالح أو منتهي الصلاحية.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function completePasswordReset(event) {
+    event.preventDefault(); setSaving(true); setError(""); setAuthMessage("");
+    try {
+      if (newPassword.length < 12) throw new Error(tx("كلمة المرور يجب أن تتكون من 12 حرفاً على الأقل."));
+      if (newPassword !== confirmPassword) throw new Error(tx("كلمتا المرور غير متطابقتين."));
+      const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+      if (updateError) throw updateError;
+
+      if (recoveryMode === "forgot") {
+        // Revoke all active sessions after a recovery-based password reset.
+        await supabase.auth.signOut({ scope: "global" });
+        setSession(null);
+        setAuthorized(false);
+        setAuthView("login");
+        setAuthMessage(tx("تم تحديث كلمة المرور. سجّل الدخول بكلمة المرور الجديدة."));
+      } else {
+        // Keep this verified admin session but revoke other devices.
+        await supabase.auth.signOut({ scope: "others" });
+        setAuthView("login");
+        setSection("account");
+        flash("تم تحديث كلمة المرور.");
+      }
+      setRecoveryCode("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err) {
+      setError(err.message || "تعذّر تحديث كلمة المرور.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function startEmailChange(event) {
+    event.preventDefault(); setSaving(true); setError(""); setAuthMessage("");
+    const email = newAdminEmail.trim().toLowerCase();
+    try {
+      if (!email || !email.includes("@")) throw new Error(tx("أدخل بريداً إلكترونياً صالحاً."));
+      if (email === String(session?.user?.email || "").toLowerCase()) throw new Error(tx("البريد الجديد هو نفسه البريد الحالي."));
+      // Re-authenticate with the current password before changing the account identity.
+      const { error: reauthError } = await supabase.auth.signInWithPassword({
+        email: session.user.email,
+        password: emailChangePassword
+      });
+      if (reauthError) throw reauthError;
+      const { error: emailError } = await supabase.auth.updateUser({ email });
+      if (emailError) throw emailError;
+      setPendingAdminEmail(email);
+      setEmailChangeCode("");
+      setEmailChangePassword("");
+      setAuthMessage(tx("تم إرسال طلب تغيير البريد. تحقق من رسالة التأكيد لإكمال العملية."));
+    } catch (err) {
+      setError(err.message || "تعذّر بدء تغيير البريد الإلكتروني.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function verifyAdminEmailChange(event) {
+    event.preventDefault(); setSaving(true); setError(""); setAuthMessage("");
+    try {
+      const { error: verifyError } = await supabase.auth.verifyOtp({
+        email: pendingAdminEmail,
+        token: emailChangeCode.trim(),
+        type: "email_change"
+      });
+      if (verifyError) throw verifyError;
+      setPendingAdminEmail("");
+      setEmailChangeCode("");
+      setNewAdminEmail("");
+      setAuthMessage(tx("تم تأكيد البريد الإلكتروني بنجاح."));
+      await supabase.auth.refreshSession();
+    } catch (err) {
+      setError(err.message || "تعذّر تأكيد البريد الإلكتروني.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function signOut() {
@@ -544,7 +717,16 @@ export default function AdminApp() {
 
   if (!isSupabaseConfigured) return <div className="admin-auth-shell" dir={isArabic ? "rtl" : "ltr"}><button type="button" className="admin-auth-language" onClick={switchLanguage}>{isArabic ? "English" : "العربية"}</button><div className="admin-auth-card"><b>RAYAN STUDIO</b><h1>{tx("لوحة الإدارة")}</h1><p>{tx("يجب إعداد متغيرات Supabase في إعدادات GitHub Actions أولاً.")}</p></div></div>;
   if (authLoading) return <div className="admin-auth-shell" dir={isArabic ? "rtl" : "ltr"}><button type="button" className="admin-auth-language" onClick={switchLanguage}>{isArabic ? "English" : "العربية"}</button><div className="admin-loading">{tx("جارٍ التحقق من صلاحيات الدخول…")}</div></div>;
-  if (!session) return <div className="admin-auth-shell" dir={isArabic ? "rtl" : "ltr"}><button type="button" className="admin-auth-language" onClick={switchLanguage}>{isArabic ? "English" : "العربية"}</button><form className="admin-auth-card" onSubmit={signIn}><span className="admin-kicker">RAYAN STUDIO / PRIVATE ACCESS</span><h1>{tx("مرحباً بعودتك.")}</h1><p>{tx("سجّل الدخول للوصول إلى إدارة المتجر.")}</p><label>{tx("البريد الإلكتروني")}<input name="email" type="email" required autoComplete="username" /></label><label>{tx("كلمة المرور")}<input name="password" type="password" required autoComplete="current-password" /></label>{error && <div className="admin-error">{error}</div>}<button className="admin-primary" disabled={saving}>{saving ? (isArabic ? "جارٍ الدخول…" : "Signing in…") : (isArabic ? "تسجيل الدخول" : "Sign in")}</button><a href="/rayan-studio/">{tx("العودة إلى المتجر")}</a></form></div>;
+  if (!session && authView === "forgot") return <div className="admin-auth-shell" dir={isArabic ? "rtl" : "ltr"}><button type="button" className="admin-auth-language" onClick={switchLanguage}>{isArabic ? "English" : "العربية"}</button><form className="admin-auth-card" onSubmit={(event) => { event.preventDefault(); const form = new FormData(event.currentTarget); sendRecoveryCode(form.get("email"), "forgot"); }}><span className="admin-kicker">RAYAN STUDIO / ACCOUNT RECOVERY</span><h1>{tx("استعادة كلمة المرور")}</h1><p>{isArabic ? "أدخل بريد حساب المدير وسنرسل رمز استعادة صالحاً لمرة واحدة." : "Enter your administrator email and we will send a one-time recovery code."}</p><label>{tx("البريد الإلكتروني")}<input name="email" type="email" required autoComplete="email" value={recoveryEmail} onChange={(e) => setRecoveryEmail(e.target.value)} /></label>{authMessage && <div className="admin-auth-message">{authMessage}</div>}{error && <div className="admin-error">{error}</div>}<button className="admin-primary" disabled={saving}>{saving ? (isArabic ? "جارٍ الإرسال…" : "Sending…") : tx("إرسال الرمز")}</button><button type="button" className="admin-auth-link" onClick={() => { setAuthView("login"); setError(""); setAuthMessage(""); }}>{tx("العودة لتسجيل الدخول")}</button></form></div>;
+
+  if (!session && authView === "recovery-code") return <div className="admin-auth-shell" dir={isArabic ? "rtl" : "ltr"}><button type="button" className="admin-auth-language" onClick={switchLanguage}>{isArabic ? "English" : "العربية"}</button><form className="admin-auth-card" onSubmit={verifyRecoveryCode}><span className="admin-kicker">RAYAN STUDIO / VERIFY EMAIL</span><h1>{tx("رمز التحقق")}</h1><p>{isArabic ? "أرسلنا رمزاً إلى " + recoveryEmail : "We sent a code to " + recoveryEmail}</p><label>{tx("رمز التحقق")}<input required inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value.replace(/\\D/g, "").slice(0, 8))} /></label>{authMessage && <div className="admin-auth-message">{authMessage}</div>}{error && <div className="admin-error">{error}</div>}<button className="admin-primary" disabled={saving}>{saving ? (isArabic ? "جارٍ التحقق…" : "Verifying…") : tx("التحقق من الرمز")}</button><button type="button" className="admin-auth-link" onClick={() => sendRecoveryCode(recoveryEmail, "forgot")}>{tx("إعادة إرسال الرمز")}</button><button type="button" className="admin-auth-link" onClick={() => { setAuthView("login"); setError(""); setAuthMessage(""); }}>{tx("العودة لتسجيل الدخول")}</button></form></div>;
+
+  if (!session) return <div className="admin-auth-shell" dir={isArabic ? "rtl" : "ltr"}><button type="button" className="admin-auth-language" onClick={switchLanguage}>{isArabic ? "English" : "العربية"}</button><form className="admin-auth-card" onSubmit={signIn}><span className="admin-kicker">RAYAN STUDIO / PRIVATE ACCESS</span><h1>{tx("مرحباً بعودتك.")}</h1><p>{tx("سجّل الدخول للوصول إلى إدارة المتجر.")}</p><label>{tx("البريد الإلكتروني")}<input name="email" type="email" required autoComplete="username" /></label><label>{tx("كلمة المرور")}<input name="password" type="password" required autoComplete="current-password" /></label>{authMessage && <div className="admin-auth-message">{authMessage}</div>}{error && <div className="admin-error">{error}</div>}<button className="admin-primary" disabled={saving}>{saving ? (isArabic ? "جارٍ الدخول…" : "Signing in…") : (isArabic ? "تسجيل الدخول" : "Sign in")}</button><button type="button" className="admin-auth-link" onClick={() => { setRecoveryEmail(""); setAuthView("forgot"); setError(""); setAuthMessage(""); }}>{tx("نسيت كلمة المرور؟")}</button><a href="/rayan-studio/">{tx("العودة إلى المتجر")}</a></form></div>;
+
+  if (authView === "recovery-code" && recoveryMode === "profile") return <div className="admin-auth-shell" dir={isArabic ? "rtl" : "ltr"}><button type="button" className="admin-auth-language" onClick={switchLanguage}>{isArabic ? "English" : "العربية"}</button><form className="admin-auth-card" onSubmit={verifyRecoveryCode}><span className="admin-kicker">RAYAN STUDIO / VERIFY ADMIN</span><h1>{tx("رمز التحقق")}</h1><p>{tx("تحقق من بريدك الحالي لاستلام رمز استعادة كلمة المرور.")} {recoveryEmail}</p><label>{tx("رمز التحقق")}<input required inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value.replace(/\\D/g, "").slice(0, 8))} /></label>{error && <div className="admin-error">{error}</div>}<button className="admin-primary" disabled={saving}>{tx("التحقق من الرمز")}</button></form></div>;
+
+  if (authView === "set-password" && authorized) return <div className="admin-auth-shell" dir={isArabic ? "rtl" : "ltr"}><form className="admin-auth-card" onSubmit={completePasswordReset}><span className="admin-kicker">RAYAN STUDIO / SECURE PASSWORD</span><h1>{tx("كلمة المرور الجديدة")}</h1><p>{tx("لا نخزن كلمة المرور في قاعدة بيانات المتجر؛ تتم إدارتها بأمان عبر Supabase Auth.")}</p><label>{tx("كلمة المرور الجديدة")}<input type="password" required minLength={12} autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></label><label>{tx("تأكيد كلمة المرور الجديدة")}<input type="password" required minLength={12} autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} /></label>{error && <div className="admin-error">{error}</div>}<button className="admin-primary" disabled={saving}>{tx("حفظ كلمة المرور الجديدة")}</button></form></div>;
+
   if (!authorized) return <div className="admin-auth-shell" dir={isArabic ? "rtl" : "ltr"}><button type="button" className="admin-auth-language" onClick={switchLanguage}>{isArabic ? "English" : "العربية"}</button><div className="admin-auth-card"><span className="admin-kicker">RAYAN STUDIO / ACCESS CONTROL</span><h1>{tx("لا توجد صلاحية مدير.")}</h1><p>{tx("الحساب مسجّل، لكنه غير مضاف إلى قائمة مديري المتجر. أضف حسابك إلى جدول admin_roles ثم سجّل الدخول مجدداً.")}</p>{error && <div className="admin-error">{error}</div>}<button className="admin-primary" onClick={signOut}>{tx("تسجيل الخروج")}</button></div></div>;
 
   return <div className="admin-shell" dir={isArabic ? "rtl" : "ltr"} lang={language}>
@@ -583,6 +765,33 @@ export default function AdminApp() {
       {section === "orders" && <section className="admin-section"><div className="admin-section-heading"><div><span className="admin-kicker">ORDER MANAGEMENT</span><h2>{tx("طلبات العملاء")}</h2><p>{tx("راجع التفاصيل وحدّث حالة كل طلب.")}</p></div><span className="admin-count-badge">{orders.length} طلب</span></div><div className="admin-order-filters"><button className={orderFilter==="all"?"active":""} onClick={()=>setOrderFilter("all")}>{tx("الكل")}</button>{["pending","confirmed","processing","shipped","delivered","cancelled"].map((s)=><button key={s} className={orderFilter===s?"active":""} onClick={()=>setOrderFilter(s)}>{s}</button>)}</div><div className="admin-orders-list">{filteredOrders.map((order)=> <article className="admin-order-card" key={order.id}><div className="admin-order-head"><div><span className="admin-kicker">{new Date(order.created_at).toLocaleString(isArabic ? "ar-LB" : "en-US")}</span><h3>{order.order_number}</h3><p>{order.customer_name} · {order.customer_phone}</p></div><strong>{money(order.total)}</strong></div><div className="admin-order-address">{order.shipping_address}{order.shipping_city ? "، "+order.shipping_city : ""} · {order.shipping_country}</div><div className="admin-order-items">{(order.order_items||[]).map((item)=><span key={item.id}>{(isArabic ? item.product_name_ar : item.product_name_en || item.product_name_ar)} · {item.variant_label} × {item.quantity}</span>)}</div><div className="admin-order-controls"><label>{tx("حالة الطلب")}<select value={order.status} disabled={["delivered","cancelled"].includes(order.status)} onChange={(e)=>updateOrder(order.id,"status",e.target.value)}>{["pending","confirmed","processing","shipped","delivered","cancelled"].map((s)=><option key={s} value={s}>{s}</option>)}</select>{["delivered","cancelled"].includes(order.status) && <small className="admin-order-status-locked">{isArabic ? "حالة نهائية — لا يمكن تعديلها" : "Final status — changes are locked"}</small>}</label><label>{tx("حالة الدفع")}<select value={order.payment_status} disabled={["paid","refunded"].includes(order.payment_status)} onChange={(e)=>updateOrder(order.id,"payment_status",e.target.value)}>{["pending","paid","failed","refunded"].map((s)=><option key={s} value={s}>{s}</option>)}</select>{["paid","refunded"].includes(order.payment_status) && <small className="admin-order-status-locked">{isArabic ? "حالة دفع نهائية — لا يمكن تعديلها" : "Final payment status — changes are locked"}</small>}</label><label>{tx("طريقة الدفع")}<input value={order.payment_method || ""} readOnly/></label></div>{order.customer_notes && <p className="admin-order-note">ملاحظة العميل: {order.customer_notes}</p>}</article>)}{filteredOrders.length===0&&<div className="admin-empty">{tx("لا توجد طلبات في هذا التصنيف.")}</div>}</div></section>}
 
       {section === "settings" && <section className="admin-section"><div className="admin-section-heading"><div><span className="admin-kicker">STORE CONFIGURATION</span><h2>{tx("إعدادات المتجر")}</h2><p>{tx("تحكّم بقواعد الشحن والعملة.")}</p></div></div><form className="admin-settings-card" onSubmit={saveSettings}><label>{tx("رسوم الشحن")}<input type="number" min="0" step="0.01" value={settingsDraft.shipping_fee} onChange={(e)=>setSettingsDraft({...settingsDraft,shipping_fee:e.target.value})}/><small>{tx("تُطبّق على الطلبات التي لا تصل إلى حد الشحن المجاني.")}</small></label><label>{tx("حد الشحن المجاني")}<input type="number" min="0" step="0.01" value={settingsDraft.free_shipping_threshold} onChange={(e)=>setSettingsDraft({...settingsDraft,free_shipping_threshold:e.target.value})}/><small>{tx("قيمة الطلب التي يصبح عندها الشحن مجانياً.")}</small></label><label>{tx("العملة")}<select value={settingsDraft.currency} onChange={(e)=>setSettingsDraft({...settingsDraft,currency:e.target.value})}><option value="USD">USD — دولار أمريكي</option><option value="LBP">LBP — ليرة لبنانية</option></select></label><button className="admin-primary" disabled={saving}><Save size={17}/>{tx("حفظ الإعدادات")}</button></form></section>}
+      {section === "account" && <section className="admin-section">
+        <div className="admin-section-heading"><div><span className="admin-kicker">ADMINISTRATOR / SECURITY</span><h2>{tx("ملف المدير")}</h2><p>{tx("إعدادات حساب المدير")}</p></div></div>
+        <div className="admin-account-grid">
+          <article className="admin-account-card">
+            <h3>{tx("تغيير البريد الإلكتروني")}</h3>
+            <p>{tx("قد يطلب Supabase تأكيد البريد القديم والجديد قبل اعتماد التغيير.")}</p>
+            <label>{tx("البريد الحالي")}<input value={session.user.email || ""} readOnly dir="ltr" /></label>
+            <form onSubmit={startEmailChange}>
+              <label>{tx("البريد الإلكتروني الجديد")}<input type="email" required autoComplete="email" value={newAdminEmail} onChange={(e) => setNewAdminEmail(e.target.value)} /></label>
+              <label>{tx("كلمة المرور الحالية")}<input type="password" required autoComplete="current-password" value={emailChangePassword} onChange={(e) => setEmailChangePassword(e.target.value)} /></label>
+              <button className="admin-primary" disabled={saving}>{tx("تغيير البريد الإلكتروني")}</button>
+            </form>
+            {pendingAdminEmail && <form onSubmit={verifyAdminEmailChange}>
+              <p>{isArabic ? "أدخل رمز التأكيد المرسل لإتمام تغيير البريد إلى " + pendingAdminEmail : "Enter the confirmation code sent to complete the change to " + pendingAdminEmail}</p>
+              <label>{tx("رمز التحقق")}<input required inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={emailChangeCode} onChange={(e) => setEmailChangeCode(e.target.value.replace(/\\D/g, "").slice(0, 8))} /></label>
+              <button className="admin-primary" disabled={saving}>{tx("تأكيد البريد الإلكتروني")}</button>
+            </form>}
+            {authMessage && <div className="admin-auth-message">{authMessage}</div>}
+          </article>
+          <article className="admin-account-card">
+            <h3>{tx("تغيير كلمة المرور")}</h3>
+            <p>{tx("تحقق من بريدك الحالي لاستلام رمز استعادة كلمة المرور.")}</p>
+            <p className="admin-account-note">{tx("لا نخزن كلمة المرور في قاعدة بيانات المتجر؛ تتم إدارتها بأمان عبر Supabase Auth.")}</p>
+            <button className="admin-primary" disabled={saving} onClick={() => sendRecoveryCode(session.user.email, "profile")}>{tx("إرسال رمز التحقق")}</button>
+          </article>
+        </div>
+      </section>}
     </main>
 
     {editorOpen && <div className="admin-modal-backdrop" onMouseDown={(e)=>{if(e.target===e.currentTarget)setEditorOpen(false);}}><form className="admin-product-editor" onSubmit={saveProduct}>
