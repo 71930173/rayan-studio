@@ -77,3 +77,24 @@
 .admin-account-card input{width:100%;min-width:0;height:44px;border:1px solid var(--admin-line);padding:0 11px;font:inherit;font-size:12px;direction:ltr}
 .admin-account-note{padding:11px;background:#f5f4ee}
 @media(max-width:760px){.admin-account-grid{grid-template-columns:1fr}}
+
+
+/* Keep the administrator sign-out control available on compact screens. */
+@media (max-width: 760px) {
+  .admin-sidebar-bottom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px 4px 0;
+    border-top: 1px solid #505449;
+  }
+  .admin-sidebar-bottom > button {
+    flex: 0 0 auto;
+    min-width: 40px;
+    min-height: 40px;
+    display: grid;
+    place-items: center;
+    margin-inline-start: auto;
+  }
+}
