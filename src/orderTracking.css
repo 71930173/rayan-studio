@@ -81,3 +81,60 @@
 .rtl .my-order-card{text-align:right}
 .rtl .my-order-view{justify-content:flex-start}
 @media(max-width:700px){.orders-tabs{gap:5px}.orders-tabs button{flex:1;padding:11px 8px}.my-order-card{padding:14px}.orders-empty{min-height:150px}}
+
+/* Customer cancellation — quiet, secondary styling that matches order details */
+.order-cancel-area{margin:0 0 18px}
+.order-cancel-button{
+  border:1px solid #e1d8d2;
+  background:transparent;
+  color:#87594f;
+  padding:9px 12px;
+  font-size:10px;
+  cursor:pointer;
+  transition:background .2s,border-color .2s;
+}
+.order-cancel-button:hover{background:#f7efeb;border-color:#cdb8ad}
+.order-cancel-confirmation{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  padding:13px 14px;
+  border:1px solid var(--line);
+  background:#faf8f5;
+  color:var(--ink);
+  font-size:10px;
+}
+.order-cancel-confirmation>div{display:flex;gap:7px;flex-wrap:wrap}
+.order-cancel-confirmation button{
+  min-height:34px;
+  padding:7px 10px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--ink);
+  font:inherit;
+  font-size:9px;
+  cursor:pointer;
+}
+.order-cancel-confirmation .order-cancel-confirm{
+  border-color:#87594f;
+  background:#87594f;
+  color:white;
+}
+.order-cancel-confirmation button:disabled{opacity:.55;cursor:wait}
+.order-cancel-success{
+  margin:0 0 18px;
+  padding:11px 13px;
+  border:1px solid #dce6d9;
+  background:#f0f4ed;
+  color:#4e684d;
+  font-size:10px;
+  line-height:1.6;
+}
+.rtl .order-cancel-confirmation{direction:rtl}
+@media(max-width:700px){
+  .order-cancel-confirmation{align-items:flex-start}
+  .order-cancel-confirmation>div{width:100%}
+  .order-cancel-confirmation button{flex:1}
+}
