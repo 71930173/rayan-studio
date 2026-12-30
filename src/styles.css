@@ -770,3 +770,36 @@
   .header-actions .favorites-button .bag-label { display: none; }
   .header-actions .icon-button svg { width: 18px; height: 18px; }
 }
+
+
+/* Navbar typography correction: restore comfortable, readable sizing across layouts */
+.header > .main-nav a { font-size: 15px; }
+.header > .wordmark { font-size: 26px; }
+.header-actions .search-box input,
+.header-actions .language-button,
+.header-actions .bag-label { font-size: 12px; }
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .main-nav a { font-size: 14px; }
+  .wordmark { font-size: 19px; }
+  .language-button { font-size: 11px; }
+}
+
+@media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) {
+  .header > .main-nav { gap: clamp(7px, 1.15vw, 13px); }
+  .header > .main-nav a { font-size: clamp(12px, 1.55vw, 14px); }
+  .header > .wordmark { font-size: clamp(19px, 2.45vw, 23px); letter-spacing: 1.8px; }
+  .header > .wordmark span { letter-spacing: 1px; }
+  .header-actions .search-box input,
+  .header-actions .language-button { font-size: 11px; }
+  .header-actions .bag-label { font-size: 10px; }
+}
+@media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) and (max-width: 760px) {
+  .header { padding: 0 9px; gap: 5px; }
+  .header > .main-nav { gap: clamp(5px, .85vw, 8px); }
+  .header > .main-nav a { font-size: 12px; }
+  .header > .wordmark { font-size: 18px; letter-spacing: 1.2px; }
+  .header > .wordmark span { letter-spacing: .7px; }
+  .header-actions { gap: 3px; }
+  .header-actions .search-box { width: 76px; }
+}
