@@ -108,6 +108,7 @@ const ADMIN_TRANSLATIONS = {
   "العملة": "Currency",
   "حفظ الإعدادات": "Save settings",
   "مرحباً بعودتك.": "Welcome back.",
+  "البريد الإلكتروني أو كلمة المرور غير صحيحة.": "Email or password is incorrect.",
   "سجّل الدخول للوصول إلى إدارة المتجر.": "Sign in to access your store dashboard.",
   "البريد الإلكتروني": "Email address",
   "كلمة المرور": "Password",
@@ -382,7 +383,12 @@ export default function AdminApp() {
       });
       if (loginError) throw loginError;
     } catch (err) {
-      setError(err.message || "تعذّر تسجيل الدخول.");
+      const loginMessage = String(err?.message || "").toLowerCase();
+      if (loginMessage.includes("invalid login credentials") || loginMessage.includes("invalid_credentials")) {
+        setError(tx("البريد الإلكتروني أو كلمة المرور غير صحيحة."));
+      } else {
+        setError(err.message || "تعذّر تسجيل الدخول.");
+      }
     } finally {
       setSaving(false);
     }
