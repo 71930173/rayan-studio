@@ -1,7 +1,4 @@
--- Guest customers can cancel an order only while it is pending or confirmed.
--- The browser access token is stored as a SHA-256 hash; inventory is restored
--- in the same transaction as the status change while the order row is locked.
-
+-- Allow a guest to cancel only their own pending or confirmed order.
 create or replace function private.cancel_guest_order(p_order_number text, p_access_token text)
 returns jsonb
 language plpgsql
@@ -35,15 +32,6 @@ begin
 
   if not found then
     return jsonb_build_object('success', false, 'reason', 'invalid_access');
-  end if;
-
-  if v_order_status = 'cancelled' then
-    return jsonb_build_object(
-      'success', true,
-      'already_cancelled', true,
-      'order_number', btrim(p_order_number),
-      'status', 'cancelled'
-    );
   end if;
 
   if v_order_status not in ('pending', 'confirmed') then
@@ -83,7 +71,6 @@ $function$;
 create or replace function public.cancel_guest_order(p_order_number text, p_access_token text)
 returns jsonb
 language sql
-security invoker
 set search_path = ''
 as $function$
   select private.cancel_guest_order(p_order_number, p_access_token);
