@@ -559,7 +559,7 @@ function StorefrontApp() {
               <label>{rtl ? "ملاحظات إضافية (اختياري)" : "Order notes (optional)"}<textarea rows={2} maxLength={1000} value={checkoutForm.customer_notes} onChange={(e) => setCheckoutForm((v) => ({ ...v, customer_notes: e.target.value }))} /></label>
               {checkoutError && <p className="checkout-error" role="alert">{checkoutError}</p>}
               <div className="checkout-order-summary"><span>{rtl ? "الإجمالي قبل التوصيل" : "Subtotal before delivery"}</span><strong>$ {subtotal.toFixed(2)}</strong></div>
-              <button type="submit" className="primary-button checkout-submit" disabled={checkoutBusy || !cart.length}>{checkoutBusy ? (rtl ? "جارٍ إرسال الطلب..." : "Placing order...") : (rtl ? "تأكيد الطلب — الدفع عند الاستلام" : "Place order — cash on delivery")}<ArrowRight size={16} /></button>
+              <button type="submit" className="primary-button checkout-submit" disabled={checkoutBusy || !checkoutLines.length}>{checkoutBusy ? (rtl ? "جارٍ إرسال الطلب..." : "Placing order...") : (rtl ? "تأكيد الطلب — الدفع عند الاستلام" : "Place order — cash on delivery")}<ArrowRight size={16} /></button>
               <p className="checkout-secure-note">{rtl ? "لن يتم خصم أي مبلغ إلكترونياً." : "No online payment will be taken."}</p>
             </form>
           </>}
