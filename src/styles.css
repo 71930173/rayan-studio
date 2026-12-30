@@ -637,3 +637,45 @@
 .checkout-payment-note{margin:15px 0 20px}
 @media(max-width:600px){.checkout-backdrop{padding:9px;align-items:center}.checkout-modal{max-height:94dvh;padding:28px 19px 22px}.checkout-form-row{grid-template-columns:1fr;gap:13px}.checkout-modal h2{font-size:29px}.checkout-close{top:9px;right:9px;width:34px;height:34px}.rtl .checkout-close{right:auto;left:9px}}
 @media(max-height:560px) and (orientation:landscape){.checkout-backdrop{padding:7px}.checkout-modal{max-height:calc(100dvh - 14px);width:min(760px,calc(100vw - 20px));padding:20px 25px}.checkout-form{gap:9px;margin-top:13px}.checkout-form-row{grid-template-columns:1fr 1fr}.checkout-modal h2{font-size:25px}}
+
+/* Product-card purchase actions — restrained, responsive and consistent with the studio palette */
+.product-card-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+  padding-top:11px;
+}
+.product-card-actions button{
+  min-width:0;
+  min-height:36px;
+  padding:8px 7px;
+  border:1px solid #dcdacf;
+  background:transparent;
+  color:#45473e;
+  font:inherit;
+  font-size:9px;
+  line-height:1.2;
+  cursor:pointer;
+  transition:background .2s,border-color .2s,color .2s;
+}
+.product-card-actions .product-card-buy{
+  border-color:#34372e;
+  background:#34372e;
+  color:#f8f7f3;
+}
+.product-card-actions .product-card-add:hover{
+  border-color:#777a60;
+  background:#777a600d;
+}
+.product-card-actions .product-card-buy:hover{
+  border-color:#555844;
+  background:#555844;
+}
+.product-card-actions button:focus-visible{
+  outline:2px solid #777a60;
+  outline-offset:3px;
+}
+@media(max-width:700px){
+  .product-card-actions{gap:6px;padding-top:9px}
+  .product-card-actions button{min-height:35px;padding:7px 5px;font-size:9px}
+}

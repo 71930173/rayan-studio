@@ -46,7 +46,7 @@ const copy = {
     outOfStockTitle: "Temporarily out of stock.",
     outOfStockLabel: "OUT OF STOCK",
     viewAll: "View all pieces",
-    add: "Add to bag", details: "View details", color: "Colour", size: "Size", unavailable: "Sold out", lowStock: "Only {count} left", description: "Thoughtfully selected to bring a little more beauty to everyday moments.", galleryLabel: "Product gallery", close: "Close product details",
+    add: "Add to bag", buyNow: "Buy now", details: "View details", color: "Colour", size: "Size", unavailable: "Sold out", lowStock: "Only {count} left", description: "Thoughtfully selected to bring a little more beauty to everyday moments.", galleryLabel: "Product gallery", close: "Close product details",
     sale: "Sale",
     new: "New",
     best: "Bestseller",
@@ -90,7 +90,7 @@ const copy = {
     outOfStockTitle: "منتجات نفد مخزونها مؤقتاً.",
     outOfStockLabel: "نفد المخزون",
     viewAll: "عرض كل المنتجات",
-    add: "أضف إلى السلة", details: "عرض التفاصيل", color: "اللون", size: "الحجم", unavailable: "نفد المخزون", lowStock: "بقي {count} فقط", description: "قطعة مختارة بعناية لتضيف لمسة من الجمال إلى تفاصيل يومك.", galleryLabel: "صور المنتج", close: "إغلاق تفاصيل المنتج",
+    add: "أضف إلى السلة", buyNow: "اشترِ الآن", details: "عرض التفاصيل", color: "اللون", size: "الحجم", unavailable: "نفد المخزون", lowStock: "بقي {count} فقط", description: "قطعة مختارة بعناية لتضيف لمسة من الجمال إلى تفاصيل يومك.", galleryLabel: "صور المنتج", close: "إغلاق تفاصيل المنتج",
     sale: "تخفيض",
     new: "جديد",
     best: "الأكثر مبيعاً",
@@ -152,6 +152,7 @@ function StorefrontApp() {
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [checkoutItems, setCheckoutItems] = useState(null);
   const [checkoutError, setCheckoutError] = useState("");
   const [completedOrder, setCompletedOrder] = useState(null);
   const [checkoutForm, setCheckoutForm] = useState({ customer_name: "", customer_email: "", customer_phone: "", shipping_address: "", shipping_city: "", shipping_country: "Lebanon", customer_notes: "" });
@@ -166,6 +167,7 @@ function StorefrontApp() {
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedQty, setSelectedQty] = useState(1);
+  const [purchaseIntent, setPurchaseIntent] = useState("add");
   const [activeImage, setActiveImage] = useState(0);
   const [notice, setNotice] = useState("");
   useEffect(() => {
@@ -226,6 +228,7 @@ function StorefrontApp() {
         setSelectedProduct(null);
         setCartOpen(false);
         setCheckoutOpen(false);
+        setCheckoutItems(null);
         setFavoritesOpen(false);
         setMobileOpen(false);
         setMobileSearchOpen(false);
@@ -266,7 +269,9 @@ function StorefrontApp() {
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const favoriteProducts = catalogProducts.filter((product) => favorites.includes(product.id));
   const toggleFavorite = (productId) => setFavorites((current) => current.includes(productId) ? current.filter((id) => id !== productId) : [...current, productId]);
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const checkoutLines = checkoutItems ?? cart;
+  const subtotal = checkoutLines.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const checkoutItemCount = checkoutLines.reduce((sum, item) => sum + item.qty, 0);
 
   const stockFor = (product, color, size) => catalogOptions[product.id]?.stock?.[color + "|" + size] ?? productOptions[product.id]?.stock?.[color + "|" + size] ?? 0;
   const availableSizes = (product, color) => (catalogOptions[product.id] || productOptions[product.id]).sizes.filter((size) => stockFor(product, color, size) > 0);
@@ -274,12 +279,12 @@ function StorefrontApp() {
     const options = catalogOptions[product.id] || productOptions[product.id];
     return options.colors.every((color) => options.sizes.every((size) => stockFor(product, color.name, size) === 0));
   });
-  const openProduct = (product) => {
+  const openProduct = (product, intent = "add") => {
     const options = catalogOptions[product.id] || productOptions[product.id];
     const firstColor = options.colors.find((color) => options.sizes.some((size) => stockFor(product, color.name, size) > 0));
     const firstSize = firstColor ? availableSizes(product, firstColor.name)[0] : options.sizes[0];
     setSelectedProduct(product); setSelectedColor(firstColor?.name || options.colors[0].name);
-    setSelectedSize(firstSize); setSelectedQty(1); setActiveImage(0);
+    setSelectedSize(firstSize); setSelectedQty(1); setPurchaseIntent(intent); setActiveImage(0);
   };
   const addToCart = (product, color = selectedColor, size = selectedSize, quantity = selectedQty) => {
     const available = stockFor(product, color, size);
@@ -293,18 +298,29 @@ function StorefrontApp() {
     setSelectedProduct(null); setNotice(rtl ? "تمت إضافة المنتج إلى السلة" : "Added to your bag");
     window.setTimeout(() => setNotice(""), 2200);
   };
+  const startBuyNow = (product, color = selectedColor, size = selectedSize, quantity = selectedQty) => {
+    const available = stockFor(product, color, size);
+    if (!available || quantity > available) { setNotice(rtl ? "الكمية المطلوبة غير متوفرة" : "That quantity is not available"); return; }
+    const variantId = catalogOptions[product.id]?.variantIds?.[color + "|" + size];
+    const line = { ...product, color, size, variantKey: product.id + "-" + color + "-" + size, variantId, qty: quantity };
+    setCheckoutItems([line]);
+    setSelectedProduct(null);
+    setCheckoutError("");
+    setCompletedOrder(null);
+    setCheckoutOpen(true);
+  };
   const changeQty = (variantKey, amount) => setCart((current) => current.map((item) => item.variantKey === variantKey ? { ...item, qty: Math.min(stockFor(item, item.color, item.size), item.qty + amount) } : item).filter((item) => item.qty > 0));
 
   const submitCheckout = async (event) => {
     event.preventDefault();
-    if (checkoutBusy || !cart.length) return;
+    if (checkoutBusy || !checkoutLines.length) return;
     setCheckoutBusy(true); setCheckoutError("");
     try {
       // Resolve every cart line against a fresh database catalog at checkout.
       // Never rely on a possibly stale variant ID stored in localStorage.
       const { products: liveProducts, options: liveOptions } = await fetchStorefront();
       const normalize = (value) => String(value || "").trim().toLocaleLowerCase();
-      const items = cart.map((item) => {
+      const items = checkoutLines.map((item) => {
         const product = liveProducts.find((candidate) =>
           (item.slug && candidate.slug === item.slug) ||
           (candidate.id === item.id) ||
@@ -319,14 +335,14 @@ function StorefrontApp() {
       });
       if (items.some((item) => !item.variant_id)) throw new Error("stale-cart");
       const result = await createGuestOrder({ ...checkoutForm, items });
-      setCompletedOrder(result); setCart([]);
+      setCompletedOrder(result); if (checkoutItems === null) setCart([]);
     } catch (error) {
       console.error("Rayan Studio checkout failed:", error);
       const message = String(error?.message || "");
       setCheckoutError(message === "stale-cart" ? (rtl ? "بعض المنتجات قديمة في السلة. احذفها وأضفها مجدداً." : "Some bag items are outdated. Remove them and add them again.") : message.includes("Insufficient stock") || message.includes("no longer available") ? (rtl ? "تغيّرت الكمية المتوفرة لأحد المنتجات. حدّث السلة وحاول مجدداً." : "Stock availability has changed. Review your bag and try again.") : message.includes("valid customer") ? (rtl ? "يرجى التأكد من الاسم ورقم الهاتف وعنوان التوصيل." : "Please check your name, phone number and delivery address.") : (rtl ? "تعذّر إرسال الطلب الآن. تحقق من البيانات وحاول مجدداً." : "Your order could not be submitted. Check your details and try again."));
     } finally { setCheckoutBusy(false); }
   };
-  const closeCheckout = () => { setCheckoutOpen(false); setCompletedOrder(null); setCheckoutError(""); };
+  const closeCheckout = () => { setCheckoutOpen(false); setCompletedOrder(null); setCheckoutError(""); setCheckoutItems(null); };
 
   const categoryLabel = (item) => rtl ? item.name_ar : item.name_en;
 
@@ -401,6 +417,10 @@ function StorefrontApp() {
                   <div><span className="product-category">{rtl ? product.arCategory : product.category}</span><span className="product-index">{String((activePage - 1) * PRODUCTS_PER_PAGE + index + 1).padStart(2, "0")}</span></div>
                   <h3>{rtl ? product.ar : product.name}</h3>
                   <div className="price-row"><strong>${product.price.toFixed(2)}</strong>{product.oldPrice && <del>${product.oldPrice.toFixed(2)}</del>}</div>
+                </div>
+                <div className="product-card-actions">
+                  <button type="button" className="product-card-add" onClick={() => openProduct(product, "add")}>{t.add}</button>
+                  <button type="button" className="product-card-buy" onClick={() => openProduct(product, "buy")}>{t.buyNow}</button>
                 </div>
               </article>
             ))}
@@ -493,7 +513,7 @@ function StorefrontApp() {
               <div className="detail-stock">{currentStock > 0 ? (currentStock <= 3 ? t.lowStock.replace("{count}", currentStock) : (rtl ? "متوفر في المخزون" : "In stock")) : t.unavailable}</div>
               <div className="detail-purchase-row">
                 <div className="detail-quantity"><button disabled={selectedQty <= 1} onClick={() => setSelectedQty((qty) => Math.max(1, qty - 1))}><Minus size={14} /></button><span>{selectedQty}</span><button disabled={selectedQty >= currentStock} onClick={() => setSelectedQty((qty) => Math.min(currentStock, qty + 1))}><Plus size={14} /></button></div>
-                <button className="primary-button detail-add-button" disabled={!currentStock} onClick={() => addToCart(selectedProduct)}>{t.add}<ArrowRight size={17} /></button>
+                <button className="primary-button detail-add-button" disabled={!currentStock} onClick={() => purchaseIntent === "buy" ? startBuyNow(selectedProduct) : addToCart(selectedProduct)}>{purchaseIntent === "buy" ? t.buyNow : t.add}<ArrowRight size={17} /></button>
               </div>
               <div className="detail-assurance"><span><Check size={14} /> {rtl ? "اختيارات بجودة مدروسة" : "Thoughtfully selected quality"}</span><span><Check size={14} /> {rtl ? "تجربة تسوق آمنة" : "A considered shopping experience"}</span></div>
             </div>
@@ -524,7 +544,7 @@ function StorefrontApp() {
             <div className="section-kicker">{rtl ? "خطوة أخيرة" : "ONE LAST STEP"}</div>
             <h2 id="checkout-title">{rtl ? "تفاصيل التوصيل" : "Delivery details"}</h2>
             <p className="checkout-intro">{rtl ? "أدخل معلوماتك لإرسال الطلب. الدفع نقداً عند الاستلام." : "Enter your details to place your order. Payment is cash on delivery."}</p>
-            <div className="checkout-order-summary"><span>{cartCount} {rtl ? "منتجات" : "items"}</span><strong>$ {subtotal.toFixed(2)}</strong></div>
+            <div className="checkout-order-summary"><span>{checkoutItemCount} {rtl ? "منتجات" : "items"}</span><strong>$ {subtotal.toFixed(2)}</strong></div>
             <form className="checkout-form" onSubmit={submitCheckout}>
               <label>{rtl ? "الاسم الكامل *" : "Full name *"}<input required minLength={2} maxLength={120} autoComplete="name" value={checkoutForm.customer_name} onChange={(e) => setCheckoutForm((v) => ({ ...v, customer_name: e.target.value }))} /></label>
               <div className="checkout-form-row">
@@ -553,7 +573,7 @@ function StorefrontApp() {
           <div className="drawer-header"><h2>{t.bag} <span>({cartCount})</span></h2><button className="icon-button" onClick={() => setCartOpen(false)} aria-label="Close bag"><X /></button></div>
           {cart.length === 0 ? <div className="empty-cart"><ShoppingBag size={34} /><p>{t.empty}</p><button className="primary-button" onClick={() => setCartOpen(false)}>{t.continue}<ArrowLeft size={16} /></button></div> : <>
             <div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.variantKey}><img src={item.image} alt="" /><div className="cart-item-info"><h3>{rtl ? item.ar : item.name}</h3><p className="cart-variant">{item.color} · {item.size}</p><strong>${item.price.toFixed(2)}</strong><div className="quantity-control"><button onClick={() => changeQty(item.variantKey, -1)} aria-label="Decrease quantity"><Minus size={13} /></button><span>{item.qty}</span><button onClick={() => changeQty(item.variantKey, 1)} aria-label="Increase quantity"><Plus size={13} /></button></div></div><button className="remove-item" onClick={() => changeQty(item.variantKey, -item.qty)}><X size={15} /></button></div>)}</div>
-            <div className="cart-summary"><div><span>{t.subtotal}</span><strong>${subtotal.toFixed(2)}</strong></div><p>{rtl ? "تُحسب رسوم التوصيل عند تأكيد الطلب." : "Delivery fees are calculated when your order is placed."}</p><button className="primary-button checkout-button" onClick={() => { setCartOpen(false); setCheckoutError(""); setCompletedOrder(null); setCheckoutOpen(true); }}>{t.checkout}<ArrowRight size={17} /></button></div>
+            <div className="cart-summary"><div><span>{t.subtotal}</span><strong>${subtotal.toFixed(2)}</strong></div><p>{rtl ? "تُحسب رسوم التوصيل عند تأكيد الطلب." : "Delivery fees are calculated when your order is placed."}</p><button className="primary-button checkout-button" onClick={() => { setCartOpen(false); setCheckoutItems(null); setCheckoutError(""); setCompletedOrder(null); setCheckoutOpen(true); }}>{t.checkout}<ArrowRight size={17} /></button></div>
           </>}
         </aside>
       </div>}
