@@ -379,18 +379,13 @@ export default function AdminApp() {
     }
   }
 
-  function authRedirectUrl() {
-    return window.location.origin + window.location.pathname;
-  }
-
   async function sendRecoveryCode(email, mode = "forgot") {
     const normalizedEmail = String(email || "").trim().toLowerCase();
     if (!normalizedEmail) { setError(tx("أدخل بريداً إلكترونياً صالحاً.")); return; }
     setSaving(true); setError(""); setAuthMessage("");
     try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-        redirectTo: authRedirectUrl()
-      });
+      // OTP verification is completed in this screen, so no redirect URL is needed.
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(normalizedEmail);
       if (resetError) throw resetError;
       setRecoveryEmail(normalizedEmail);
       setRecoveryMode(mode);
@@ -725,7 +720,7 @@ export default function AdminApp() {
 
   if (!session) return <div className="admin-auth-shell" dir={isArabic ? "rtl" : "ltr"}><button type="button" className="admin-auth-language" onClick={switchLanguage}>{isArabic ? "English" : "العربية"}</button><form className="admin-auth-card" onSubmit={signIn}><span className="admin-kicker">RAYAN STUDIO / PRIVATE ACCESS</span><h1>{tx("مرحباً بعودتك.")}</h1><p>{tx("سجّل الدخول للوصول إلى إدارة المتجر.")}</p><label>{tx("البريد الإلكتروني")}<input name="email" type="email" required autoComplete="username" /></label><label>{tx("كلمة المرور")}<input name="password" type="password" required autoComplete="current-password" /></label>{authMessage && <div className="admin-auth-message">{authMessage}</div>}{error && <div className="admin-error">{error}</div>}<button className="admin-primary" disabled={saving}>{saving ? (isArabic ? "جارٍ الدخول…" : "Signing in…") : (isArabic ? "تسجيل الدخول" : "Sign in")}</button><button type="button" className="admin-auth-link" onClick={() => { setRecoveryEmail(""); setAuthView("forgot"); setError(""); setAuthMessage(""); }}>{tx("نسيت كلمة المرور؟")}</button><a href="/rayan-studio/">{tx("العودة إلى المتجر")}</a></form></div>;
 
-  if (authView === "recovery-code" && recoveryMode === "profile") return <div className="admin-auth-shell" dir={isArabic ? "rtl" : "ltr"}><button type="button" className="admin-auth-language" onClick={switchLanguage}>{isArabic ? "English" : "العربية"}</button><form className="admin-auth-card" onSubmit={verifyRecoveryCode}><span className="admin-kicker">RAYAN STUDIO / VERIFY ADMIN</span><h1>{tx("رمز التحقق")}</h1><p>{tx("تحقق من بريدك الحالي لاستلام رمز استعادة كلمة المرور.")} {recoveryEmail}</p><label>{tx("رمز التحقق")}<input required inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value.replace(/\D/g, "").slice(0, 8))} /></label>{authMessage && <div className="admin-auth-message">{authMessage}</div>}{error && <div className="admin-error">{error}</div>}<button className="admin-primary" disabled={saving}>{tx("التحقق من الرمز")}</button></form></div>;
+  if (authView === "recovery-code" && recoveryMode === "profile") return <div className="admin-auth-shell" dir={isArabic ? "rtl" : "ltr"}><button type="button" className="admin-auth-language" onClick={switchLanguage}>{isArabic ? "English" : "العربية"}</button><form className="admin-auth-card" onSubmit={verifyRecoveryCode}><span className="admin-kicker">RAYAN STUDIO / VERIFY ADMIN</span><h1>{tx("رمز التحقق")}</h1><p>{tx("تحقق من بريدك الحالي لاستلام رمز استعادة كلمة المرور.")} {recoveryEmail}</p><label>{tx("رمز التحقق")}<input required inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value.replace(/\D/g, "").slice(0, 8))} /></label>{authMessage && <div className="admin-auth-message">{authMessage}</div>}{error && <div className="admin-error">{error}</div>}<button className="admin-primary" disabled={saving}>{tx("التحقق من الرمز")}</button><button type="button" className="admin-auth-link" onClick={() => sendRecoveryCode(recoveryEmail, "profile")}>{tx("إعادة إرسال الرمز")}</button></form></div>;
 
   if (authView === "set-password" && authorized) return <div className="admin-auth-shell" dir={isArabic ? "rtl" : "ltr"}><form className="admin-auth-card" onSubmit={completePasswordReset}><span className="admin-kicker">RAYAN STUDIO / SECURE PASSWORD</span><h1>{tx("كلمة المرور الجديدة")}</h1><p>{tx("لا نخزن كلمة المرور في قاعدة بيانات المتجر؛ تتم إدارتها بأمان عبر Supabase Auth.")}</p><label>{tx("كلمة المرور الجديدة")}<input type="password" required minLength={12} autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></label><label>{tx("تأكيد كلمة المرور الجديدة")}<input type="password" required minLength={12} autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} /></label>{error && <div className="admin-error">{error}</div>}<button className="admin-primary" disabled={saving}>{tx("حفظ كلمة المرور الجديدة")}</button></form></div>;
 
