@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, PackageSearch, RefreshCw } from "lucide-react";
-import { listGuestOrders, trackGuestOrder } from "./lib/storeApi";
+import { cancelGuestOrder, listGuestOrders, trackGuestOrder } from "./lib/storeApi";
 import "./orderTracking.css";
 
 const messages = {
@@ -12,6 +12,7 @@ const messages = {
     emptyTitle: "No orders here yet.", emptyText: "Orders placed from this browser will appear here automatically.",
     loadingOrders: "Loading your orders...", loadError: "We couldn't load your orders. Please try again.",
     refresh: "Refresh", viewDetails: "View details", back: "Back to my orders",
+    cancelOrder: "Cancel order", confirmCancel: "Yes, cancel order", keepOrder: "Keep order", cancelConfirm: "Are you sure you want to cancel this order?", cancelling: "Cancelling...", cancelSuccess: "Your order has been cancelled.", cancelError: "We could not cancel this order. It may already be in preparation or shipped.", cancelNotAllowed: "This order can no longer be cancelled.",
     orderNumber: "Order number", phone: "Phone number", submit: "Find my order",
     loading: "Searching...", notFound: "We couldn't find an order with those details. Please check the order number and phone number.",
     error: "We couldn't retrieve your order right now. Please try again.",
@@ -28,6 +29,7 @@ const messages = {
     emptyTitle: "لا توجد طلبات محفوظة هنا بعد.", emptyText: "ستظهر تلقائياً هنا الطلبات التي تنفذها من هذا المتصفح.",
     loadingOrders: "جارٍ تحميل طلباتك...", loadError: "تعذّر تحميل الطلبات. حاول مجدداً.",
     refresh: "تحديث", viewDetails: "عرض التفاصيل", back: "العودة إلى طلباتي",
+    cancelOrder: "إلغاء الطلب", confirmCancel: "نعم، ألغِ الطلب", keepOrder: "الاحتفاظ بالطلب", cancelConfirm: "هل أنت متأكد من رغبتك في إلغاء هذا الطلب؟", cancelling: "جارٍ الإلغاء...", cancelSuccess: "تم إلغاء طلبك بنجاح.", cancelError: "تعذّر إلغاء الطلب. ربما بدأ تجهيزه أو تم شحنه.", cancelNotAllowed: "لم يعد بالإمكان إلغاء هذا الطلب.",
     orderNumber: "رقم الطلب", phone: "رقم الهاتف", submit: "ابحث عن طلبي",
     loading: "جارٍ البحث...", notFound: "لم نعثر على طلب بهذه البيانات. يرجى التأكد من رقم الطلب ورقم الهاتف.",
     error: "تعذّر جلب تفاصيل طلبك حالياً. حاول مجدداً.",
@@ -43,7 +45,8 @@ const formatDate = (value, rtl) => value
   ? new Intl.DateTimeFormat(rtl ? "ar-LB" : "en-US", { dateStyle: "long", timeStyle: "short" }).format(new Date(value))
   : "";
 
-function OrderDetails({ order, t, rtl, onBack }) {
+function OrderDetails({ order, t, rtl, onBack, onCancel, cancelling, cancelError, cancelSuccess }) {
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
   return (
     <div className="tracking-result" aria-live="polite">
       {onBack && <button type="button" className="orders-back" onClick={onBack}><ArrowLeft size={15} />{t.back}</button>}
@@ -59,6 +62,23 @@ function OrderDetails({ order, t, rtl, onBack }) {
         <div><span>{t.status}</span><strong>{t.statuses[order.status] || order.status}</strong></div>
         <div><span>{t.payment}</span><strong>{t.statuses[order.payment_status] || order.payment_status}</strong></div>
       </div>
+      {["pending", "confirmed"].includes(order.status) && (
+        <div className="order-cancel-area">
+          {confirmingCancel ? (
+            <div className="order-cancel-confirmation">
+              <span>{t.cancelConfirm}</span>
+              <div>
+                <button type="button" onClick={() => setConfirmingCancel(false)} disabled={cancelling}>{t.keepOrder}</button>
+                <button type="button" className="order-cancel-confirm" onClick={() => onCancel?.(order)} disabled={cancelling}>{cancelling ? t.cancelling : t.confirmCancel}</button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" className="order-cancel-button" onClick={() => setConfirmingCancel(true)}>{t.cancelOrder}</button>
+          )}
+        </div>
+      )}
+      {cancelError && <p className="tracking-message tracking-error" role="alert">{cancelError}</p>}
+      {cancelSuccess && order.status === "cancelled" && <p className="order-cancel-success" role="status">{cancelSuccess}</p>}
       <div className="tracking-items">
         <h3>{t.items}</h3>
         {(order.items || []).map((item, index) => (
@@ -95,6 +115,9 @@ export default function OrderTracking({ lang = "en" }) {
   const [trackedOrder, setTrackedOrder] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [cancelBusyOrder, setCancelBusyOrder] = useState("");
+  const [cancelError, setCancelError] = useState("");
+  const [cancelSuccess, setCancelSuccess] = useState("");
 
   const refreshOrders = async () => {
     setOrdersLoading(true);
@@ -115,6 +138,30 @@ export default function OrderTracking({ lang = "en" }) {
     window.addEventListener("rayan-order-created", handleOrderCreated);
     return () => window.removeEventListener("rayan-order-created", handleOrderCreated);
   }, [lang]);
+
+  const handleCancelOrder = async (order) => {
+    if (!order?.order_number || cancelBusyOrder) return;
+    setCancelBusyOrder(order.order_number);
+    setCancelError("");
+    setCancelSuccess("");
+    try {
+      const result = await cancelGuestOrder(order.order_number);
+      if (!result?.success) {
+        setCancelError(result?.reason === "not_cancellable" ? t.cancelNotAllowed : t.cancelError);
+        return;
+      }
+      const updatedOrder = { ...order, status: "cancelled" };
+      setOrders((current) => current.map((item) => item.order_number === order.order_number ? { ...item, status: "cancelled" } : item));
+      setSelectedOrder((current) => current?.order_number === order.order_number ? updatedOrder : current);
+      setTrackedOrder((current) => current?.order_number === order.order_number ? updatedOrder : current);
+      setCancelSuccess(t.cancelSuccess);
+    } catch (err) {
+      console.error("Guest order cancellation failed:", err);
+      setCancelError(t.cancelError);
+    } finally {
+      setCancelBusyOrder("");
+    }
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -153,7 +200,7 @@ export default function OrderTracking({ lang = "en" }) {
         {view === "mine" && (
           <div className="my-orders-panel">
             {selectedOrder ? (
-              <OrderDetails order={selectedOrder} t={t} rtl={rtl} onBack={() => setSelectedOrder(null)} />
+              <OrderDetails order={selectedOrder} t={t} rtl={rtl} onBack={() => setSelectedOrder(null)} onCancel={handleCancelOrder} cancelling={cancelBusyOrder === selectedOrder.order_number} cancelError={cancelError} cancelSuccess={cancelSuccess} />
             ) : (
               <>
                 <div className="my-orders-toolbar">
@@ -195,7 +242,7 @@ export default function OrderTracking({ lang = "en" }) {
               <button className="primary-button tracking-submit" type="submit" disabled={loading}>{loading ? t.loading : t.submit}<ArrowRight size={16} /></button>
             </form>
             {error && <p className="tracking-message tracking-error" role="alert">{error}</p>}
-            {trackedOrder && <OrderDetails order={trackedOrder} t={t} rtl={rtl} />}
+            {trackedOrder && <OrderDetails order={trackedOrder} t={t} rtl={rtl} onCancel={handleCancelOrder} cancelling={cancelBusyOrder === trackedOrder.order_number} cancelError={cancelError} cancelSuccess={cancelSuccess} />}
           </>
         )}
       </div>
