@@ -582,6 +582,7 @@ function StorefrontApp() {
 }
 
 export default function App() {
-  const adminPath = window.location.hash === "#admin" || window.location.pathname.endsWith("/admin");
+  const recoveryCallback = window.location.hash.includes("type=recovery") || window.location.hash.includes("access_token=") && window.location.hash.includes("type=recovery");
+  const adminPath = window.location.hash === "#admin" || window.location.pathname.endsWith("/admin") || recoveryCallback;
   return adminPath ? <AdminApp /> : <StorefrontApp />;
 }
